@@ -5,22 +5,29 @@
    Single-Integer Prime-Square Parity in BQP"
 
 Pure Python 3 standard library only (zero external packages).
-100% exact integer and Fraction arithmetic (zero floats, zero ast.Div,
-zero assert statements -- every verification guard uses check() raising
-RuntimeError so execution under -O can never disable checks).
+Exact integer and Fraction arithmetic throughout, paired with a syntactic
+AST safeguard (zero ast.Assert, zero ast.Div, zero float/complex literals;
+every verification guard uses check() raising RuntimeError so execution
+under -O can never disable checks).
 
 Run with:
     python -O -u -B -W error verify.py
+    python -u -B -W error verify.py
 
 Honesty & scope note:
   - formal_coverage = 0 (not Lean-formalized or externally peer-reviewed).
   - Ordinary total-language BPP versus BQP remains strictly open.
+  - Standing computability hypothesis: T(n) >= 2 is computable in binary
+    from 1^n in deterministic time polynomial in n (alongside log n = o(lambda),
+    lambda = o(n)).
   - Imported asymptotic/analytic theorems (Shor factoring, AKS primality,
-    Rosser-Schoenfeld explicit prime bounds, Kalyanasundaram-Schnitger /
-    Razborov UDISJ, Natarajan / Haussler-Long multiclass Sauer-Shelah,
-    Babai-Nisan-Szegedy cylinder discrepancy, Viola NOF PTF protocols,
-    and Lucas's theorem) are separated from the finite exact witnesses
-    and integer/rational budget certificates checked below.
+    Rosser-Schoenfeld explicit prime bounds, Hastad AC^0 parity,
+    Kalyanasundaram-Schnitger / Razborov UDISJ, Natarajan / Haussler-Long
+    multiclass Sauer-Shelah, Alon-Maass meanders, Babai-Nisan-Szegedy
+    cylinder discrepancy, Viola Theorem 5 NOF PTF protocols,
+    Razborov-Smolensky, and Lucas's theorem) are separated from the finite
+    exact witnesses, symbolic regressions, and integer/rational budget
+    certificates checked below.
 """
 
 import ast
@@ -232,7 +239,7 @@ def verify_source_hygiene():
     check(n_assert == 0, "HYG_NO_ASSERT", f"found {n_assert} assert statements")
     check(n_div == 0, "HYG_NO_DIV", f"found {n_div} float-division operators")
     check(n_nonexact == 0, "HYG_NO_FLOAT_CONST", f"found {n_nonexact} float/complex literals")
-    print("  [PASS] Part 0 (Self-audit): 0 ast.Assert, 0 ast.Div, 0 float/complex constants.")
+    print("  [PASS] Part 0 (Syntactic AST safeguard): 0 ast.Assert, 0 ast.Div, 0 float/complex literals.")
 
 
 # ============================================================================
@@ -240,15 +247,18 @@ def verify_source_hygiene():
 # ============================================================================
 
 def verify_section1_surrogates():
-    """Verify same-length small-modulus non-determination, 24-bit IP_2, symbolic CRT parity, and 34-bit witness."""
+    """Verify same-length small-modulus separation, 24-bit IP_2, 37-bit symbolic CRT parity, and 34-bit witness."""
+    t_win = 4  # Standing prime window P = (4, 8] cap P = {5, 7}
+    check(t_win < 5 <= 2 * t_win and t_win < 7 <= 2 * t_win, "S1_WINDOW_T4", "primes 5, 7 lie in (T, 2T] for T=4")
+
     # 1. Same-length (7-bit) small-modulus congruence non-determination: 75 == 111 (mod 36)
     check((75).bit_length() == 7 and (111).bit_length() == 7, "S1_CONG36_LEN", "75 and 111 are both 7-bit in [64, 128)")
     check((75 % 36) == (111 % 36), "S1_CONG36", "75 == 111 (mod 36)")
-    sq75, _, g75 = square_prime_divisors_gt(75, 3)
-    sq111, _, g111 = square_prime_divisors_gt(111, 3)
-    check(sq75 == (5,) and g75 == 1 and sq111 == () and g111 == 0, "S1_CONG36_VALS", "g_{>3}(75)=1 != 0=g_{>3}(111)")
+    sq75, _, g75 = square_prime_divisors_gt(75, t_win)
+    sq111, _, g111 = square_prime_divisors_gt(111, t_win)
+    check(sq75 == (5,) and g75 == 1 and sq111 == () and g111 == 0, "S1_CONG36_VALS", "g_{>4}(75)=1 != 0=g_{>4}(111)")
 
-    # 2. Exact 24-bit zero-tail IP_2 submatrix for g_{>3} (H=4096, p1=5, p2=7)
+    # 2. Exact 24-bit zero-tail IP_2 submatrix for g_{>4} (H=4096, p0=5, p1=7 in (4, 8])
     a_vals = (3256, 3131, 2962, 2837)
     b_vals = (1222, 47, 1173, 1223)
     h_half = 4096
@@ -259,7 +269,7 @@ def verify_section1_surrogates():
             y1, y2 = (y >> 1) & 1, y & 1
             n_val = a_vals[x] * h_half + b_vals[y]
             check(n_val.bit_length() == 24, "S1_IP24_BITS", f"N={n_val} must be 24-bit")
-            sq_gt, _, g_val = square_prime_divisors_gt(n_val, 3)
+            sq_gt, _, g_val = square_prime_divisors_gt(n_val, t_win)
             exp_sq = []
             if (x1 & y1) == 1:
                 exp_sq.append(5)
@@ -268,11 +278,11 @@ def verify_section1_surrogates():
             exp_ip = (x1 & y1) ^ (x2 & y2)
             check(sq_gt == tuple(exp_sq) and g_val == exp_ip, "S1_IP24_MATCH", f"IP_2 mismatch at ({x},{y})")
             ip_hits += g_val
-    # Truncated surrogate g_{>3, <=3} === 0 errs on all 6 ones of IP_2: 6/16 = 1/2 - 1/8
+    # Truncated surrogate g_{>4, <=4} === 0 errs on all 6 ones of IP_2: 6/16 = 1/2 - 1/8
     check(Fraction(ip_hits, 16) == Fraction(1, 2) - Fraction(1, 8), "S1_IP24_SURR_ERR", "surrogate error on IP_2 = 6/16")
 
-    # 3. Genuine symbolic CRT literal-parity regression (Proposition 1(4): l == 1 - H mod M)
-    # Build u_0, u_1 and l directly from the symbolic CRT recipe for T=3, p_0=5, p_1=7 (M=1225), w_0=12, h_0=12, n=37
+    # 3. Algebraic CRT literal-parity regression (Proposition 1(4): l == 1 - H mod M, T=4, P={5,7} in (4,8])
+    #    Note: h_0=12, n=37 tests the algebraic CRT recipe with exhaustively verified zero tail (outside asymptotic h_0 >= 7n/8)
     p_sym = (5, 7)
     q_sym = (25, 49)
     m_sym = 25 * 49
@@ -288,7 +298,6 @@ def verify_section1_surrogates():
         qj = q_sym[1 - idx]
         shift_i = h0_sym + idx * w0_sym
         target_qi = (-pow(pow(2, shift_i, qi), -1, qi)) % qi
-        # u_i = qj * t with qj * t == target_qi (mod qi)
         t_i = (target_qi * pow(qj % qi, -1, qi)) % qi
         u_i = qj * t_i
         check(
@@ -308,7 +317,7 @@ def verify_section1_surrogates():
         for x0 in (0, 1):
             for x1 in (0, 1):
                 nv = big_h_sym + l_cand + x0 * (u_sym[0] << h0_sym) + x1 * (u_sym[1] << (h0_sym + w0_sym))
-                sq_gt, _, _ = square_prime_divisors_gt(nv, 3)
+                sq_gt, _, _ = square_prime_divisors_gt(nv, t_win)
                 exp_sq = tuple(p_sym[idx] for idx, bit in ((0, x0), (1, x1)) if bit == 1)
                 if sq_gt != exp_sq:
                     ok_all = False
@@ -326,7 +335,7 @@ def verify_section1_surrogates():
             nv = big_h_sym + clean_l + x0 * (u_sym[0] << h0_sym) + x1 * (u_sym[1] << (h0_sym + w0_sym))
             check(nv.bit_length() == n_sym, "S1_SYM_NBITS", "symbolic N(x) in [H, 2H)")
             check((nv % 25) == (1 - x0) and (nv % 49) == (1 - x1), "S1_SYM_RES", "N(x) == 1 - x_i (mod p_i^2)")
-            sq_gt, _, g_val = square_prime_divisors_gt(nv, 3)
+            sq_gt, _, g_val = square_prime_divisors_gt(nv, t_win)
             exp_sq = tuple(p_sym[idx] for idx, bit in ((0, x0), (1, x1)) if bit == 1)
             check(sq_gt == exp_sq and g_val == (x0 ^ x1), "S1_SYM_PARITY", "symbolic CRT parity exact with zero tail")
             sym_hits += g_val
@@ -342,18 +351,18 @@ def verify_section1_surrogates():
             # N' == x (mod 25), y (mod 49): x=0 -> 5^2|N', y=0 -> 7^2|N', XOR = (1-x)^(1-y) = x^y
             check((n_val % 25) == x and (n_val % 49) == y, "S1_PAR34_RES", "N' == x mod 25 and y mod 49")
             sq_all, _, g_all = square_prime_divisors_gt(n_val, 1)
-            sq_gt3, _, g_gt3 = square_prime_divisors_gt(n_val, 3)
+            sq_gt4, _, g_gt4 = square_prime_divisors_gt(n_val, t_win)
             exp_sq = []
             if x == 0:
                 exp_sq.append(5)
             if y == 0:
                 exp_sq.append(7)
-            check(sq_all == tuple(exp_sq) and sq_gt3 == tuple(exp_sq), "S1_PAR34_PRIMES", "exact repeated primes")
-            check(g_all == (x ^ y) and g_gt3 == (x ^ y), "S1_PAR34_XOR", "g(N') = g_{>3}(N') = x ^ y")
-            par_hits += g_gt3
+            check(sq_all == tuple(exp_sq) and sq_gt4 == tuple(exp_sq), "S1_PAR34_PRIMES", "exact repeated primes")
+            check(g_all == (x ^ y) and g_gt4 == (x ^ y), "S1_PAR34_XOR", "g(N') = g_{>4}(N') = x ^ y")
+            par_hits += g_gt4
     check(Fraction(par_hits, 4) == Fraction(1, 2), "S1_PAR34_SURR_ERR", "truncated surrogate error on parity = 1/2")
     print(
-        f"  [PASS] Part 1 (Section 1): 75==111(mod 36, 7-bit), 24-bit IP_2 (16/16, surr 6/16), "
+        f"  [PASS] Part 1 (Section 1): T=4 window {{5,7}}, 75==111(mod 36, 7-bit), 24-bit IP_2 (16/16, surr 6/16), "
         f"37-bit symbolic CRT parity (l={clean_l}, 4/4), 34-bit witness (4/4, surr 1/2)."
     )
 
@@ -612,19 +621,21 @@ def verify_section3_signed_crt_and_scattered():
         loss4_sum += w4 - chi * v4
     w4_prog = h_dep + p1_sq * c1 + p2_sq * c2 + prod_sq * c12
     # Independent 4-progression expansion of 4*H*E[W - chi_g*V] summing Q_S*(1 - (-1)^|S| * chi_g(N))
-    # directly over multiples of Q_S in [H, 2H)
+    # directly over multiples of Q_S in [H, 2H), computing parity independently via trial-division
+    # factorization (square_prime_divisors_gt) rather than reusing g_par!
     loss4_prog = 0
     for q_s, sign_s in ((1, 1), (p1_sq, -1), (p2_sq, -1), (prod_sq, 1)):
         first_s = ((h_dep + q_s - 1) // q_s) * q_s
         for val_s in range(first_s, 2 * h_dep, q_s):
-            chi_s = -1 if g_par[val_s - h_dep] == 1 else 1
+            _, _, g_indep = square_prime_divisors_gt(val_s, 8)
+            chi_s = -1 if g_indep == 1 else 1
             if sign_s * chi_s == -1:
                 loss4_prog += 2 * q_s
     check(w4_sum == w4_prog and w4_sum == 258037, "S3_DEP_Z", f"4*H*Z = {w4_sum} == 258037")
     check(
         loss4_sum == loss4_prog and loss4_sum == 8378 and (loss4_sum // 2) == 4189,
         "S3_DEP_LOSS",
-        "4*H*E[W-chiV]=8378 (scan == independent 4-progression), E_err=4189/262144",
+        "4*H*E[W-chiV]=8378 (sieve scan == independent trial-division 4-progression), E_err=4189/262144",
     )
     # Distinct CRT frequencies (169*i + 121*j) mod 20449
     crt_freqs = set()
@@ -692,64 +703,106 @@ def verify_section3_signed_crt_and_scattered():
     consec_o = sum(1 for b in odds if (b + 1) in odds)
     check(max(mults) == 2 and changes == 3 and consec_e == 0 and consec_o == 0, "S3_READ2_SCHED", "read-2: (2, 3), 0 consec pairs")
 
-    # 3. Random-order scattered Gram budget (Theorem 3(3)): T=65536, k=64
-    primes_64k = sieve_primes_window(65536, 131072)
+    # 3. Complete finite fresh-permutation random-order instance (Theorem 3(3)):
+    #    t=3 fresh passes (p = 2^-3 = 1/8), w_rnd = 16384/p = 131072, T = 65536 (lam = 16), k = 64, n = 570,425,345
+    t_rnd = 3
+    p_inv_rnd = 1 << t_rnd  # 8
+    w_rnd = 16384 * p_inv_rnd  # 131,072 = 2^17
+    lam_rnd = 16
+    t_thresh_rnd = 1 << lam_rnd  # 65,536
+    primes_64k = sieve_primes_window(t_thresh_rnd, 2 * t_thresh_rnd)
     j64 = len(primes_64k)
     check(j64 == 5709 and primes_64k[0] == 65537 and primes_64k[-1] == 131071, "S3_J65536", "J(65536) = 5,709")
-    s_rnd = j64 // 64
-    b_rnd = 34 * 64
-    c_rnd = ipow(2 * s_rnd, 64)
+    k_rnd = 64
+    s_rnd = j64 // k_rnd
+    d_rnd = 4 * t_thresh_rnd * t_thresh_rnd
+    b_rnd = ceil_log2(ipow(d_rnd, k_rnd))
+    n_rnd = 2 * b_rnd * w_rnd + 1  # 570,425,345 bits
+    check(w_rnd == 131072 and n_rnd == 570425345, "S3_RND_WN", "w_rnd=131,072, n_rnd=570,425,345")
+    check((n_rnd - 1) // (2 * w_rnd * (2 * lam_rnd + 2)) == k_rnd, "S3_RND_K_FORMULA", "planting-count formula gives k=64")
+    check(2 * b_rnd * w_rnd <= n_rnd - 1, "S3_RND_WFIT", "w_rnd disjoint 2B-windows fit inside {0..n_rnd-2}")
+    c_rnd = ipow(2 * s_rnd, k_rnd)
     check(s_rnd == 89 and b_rnd == 2176 and c_rnd.bit_length() == 479, "S3_RND_PARAMS", "s=89, B=2176, bits(178^64)=479")
     check(ipow(513, 512) < 4 * ipow(512, 512), "S3_513_512", "513^512 < 4 * 512^512")
+    l_rnd = (2 * b_rnd) // 512
+    eb_rnd_exact = 2 * sum(comb_exact(2 * b_rnd, i) for i in range(l_rnd + 1))
     e_rnd_exp = (22 * b_rnd + 511) // 512
-    check(e_rnd_exp == 94 and ((1 << 18) * (1 << e_rnd_exp) <= (1 << (b_rnd // 8))), "S3_RND_B8", "2^18*2^94 <= 2^(B/8)")
-    check(12 * ((1 << (b_rnd // 8)) + 2) * (1 << 200) < c_rnd, "S3_RND_SLACK200", ">200-bit discrepancy slack")
+    eb_rnd = 2 * (1 << e_rnd_exp)  # E_B^rnd = 2 * 2^ceil(22B/512)
+    check(l_rnd == 8 and eb_rnd_exact <= eb_rnd, "S3_RND_EB_EXACT", "exact random-order exceptional count <= E_B^rnd")
+    check(w_rnd * (l_rnd + 1) > 64 * b_rnd * p_inv_rnd, "S3_RND_TRANS", "nonexceptional transitions > 64B/p")
+    # K_rnd = 1 + w_rnd * E_B^rnd + 2^{-B} < 2 + w_rnd * E_B^rnd <= 2 + 2^{B/8}
+    check(e_rnd_exp == 94 and (w_rnd * eb_rnd <= (1 << (b_rnd // 8))), "S3_RND_B8", "w_rnd * E_B^rnd <= 2^(B/8)")
+    # Integer-exponent derivation of gamma - 2^{-B} Z > 1/4 from n_rnd, H = 2^(n_rnd-1), T = 2^16, B = 2176:
+    # R/H < 1/T, R*sqrt(2H)/H < 1/T, and 2^{-B}*Z < 2^{-B}*(1 + 1/T) < 1/T => gamma - 2^{-B}Z > (1-1/T)/3 - 5/T > 1/4
+    check(
+        (n_rnd - 1) > b_rnd + lam_rnd
+        and (n_rnd - 1) > 1 + 2 * (b_rnd + lam_rnd)
+        and b_rnd > lam_rnd + 1,
+        "S3_RND_H_EXP",
+        "exponent bounds for R/H < 1/T, R*sqrt(2H)/H < 1/T, and 2^{-B}Z < 1/T",
+    )
+    margin_rnd = Fraction(1, 3) * (Fraction(1, 1) - Fraction(1, t_thresh_rnd)) - Fraction(5, t_thresh_rnd)
+    check(margin_rnd > Fraction(1, 4), "S3_RND_MARGIN", "gamma - 2^{-B}Z > 1/4")
+    # Discrepancy slack: C*(gamma - 2^{-B}Z) / K_rnd > 2^{200} (and stronger 12*(2^{B/8}+2)*2^{200} < C)
+    k_rnd_ceil = 2 + w_rnd * eb_rnd
+    check(4 * k_rnd_ceil * (1 << 200) < c_rnd and 12 * ((1 << (b_rnd // 8)) + 2) * (1 << 200) < c_rnd, "S3_RND_SLACK200", ">200-bit discrepancy slack")
     check((1 << (b_rnd // 4)) > c_rnd, "S3_RND_B4_FAIL", "retained falsifier 2^(B/4) > C")
 
-    # 4. Exact periodic Gram growth counterexample (Proposition 2)
+    # 4. Exact periodic Gram growth counterexample (Proposition 2) via direct weighted-histogram helper
+    def weighted_and_binom_histograms(a_bits, q_mod):
+        d_ord = ord_2_mod_odd(q_mod)
+        check(pow(2, d_ord, q_mod) == 1, "S3_ORD2", f"2^{d_ord} == 1 mod {q_mod}")
+        w_q = [pow(2, i * d_ord, q_mod) for i in range(a_bits)]
+        hist_w = {}
+        for mask in range(1 << a_bits):
+            acc = 0
+            for b in range(a_bits):
+                if (mask >> b) & 1:
+                    acc += w_q[b]
+            r_mod = acc % q_mod
+            hist_w[r_mod] = hist_w.get(r_mod, 0) + 1
+        hist_b = {}
+        for j_v in range(a_bits + 1):
+            r_mod = j_v % q_mod
+            hist_b[r_mod] = hist_b.get(r_mod, 0) + comb_exact(a_bits, j_v)
+        return d_ord, hist_w, hist_b
+
     q_checked = 0
     ord_129 = 0
     for q_v in range(3, 130, 2):
-        d_ord = ord_2_mod_odd(q_v)
+        d_ord, hist_w, hist_b = weighted_and_binom_histograms(7, q_v)
         ord_129 = d_ord
-        check(pow(2, d_ord, q_v) == 1, "S3_ORD2", f"2^{d_ord} == 1 mod {q_v}")
-        # Compute actual weighted subset sums sum_{i=0}^{6} 2^{i*d} x_i mod q and compare full residue histogram
-        w_q = [pow(2, i * d_ord, q_v) for i in range(7)]
-        hist_w = {}
-        for m in range(128):
-            acc = 0
-            for b in range(7):
-                if (m >> b) & 1:
-                    acc += w_q[b]
-            r_mod = acc % q_v
-            hist_w[r_mod] = hist_w.get(r_mod, 0) + 1
-        hist_binom = {}
-        for j_v in range(8):
-            r_mod = j_v % q_v
-            hist_binom[r_mod] = hist_binom.get(r_mod, 0) + comb_exact(7, j_v)
         check(
-            hist_w == hist_binom and set(hist_w.keys()) == {i % q_v for i in range(8)},
+            hist_w == hist_b and set(hist_w.keys()) == {i % q_v for i in range(8)},
             "S3_PERIODIC_COLLAPSE",
-            f"actual weighted residue histogram matches binomial collapse at q={q_v}",
+            f"actual weighted residue histogram matches binomial collapse at a=7, q={q_v}",
         )
         q_checked += 1
     check(q_checked == 64 and ord_129 == 14, "S3_PERIODIC_64", "all 64 odd moduli 3..129 verified, ord_129(2)=14")
-    # Exact Gram operator norms: a=8, q=255 (8925/128); a=q=3 equality (9/8); a=5, q=3 wrap-around (33/32 > 30/32)
-    check(ord_2_mod_odd(255) == 8, "S3_ORD255", "ord_255(2) = 8")
-    norm_255 = Fraction(255 * comb_exact(8, 4), 1 << 8)
-    check(norm_255 == Fraction(8925, 128) and norm_255 >= Fraction(255, 9), "S3_NORM_8925_128", "norm(8, 255) = 8925/128")
-    buckets_3_3 = [0, 0, 0]
-    for j_v in range(4):
-        buckets_3_3[j_v % 3] += comb_exact(3, j_v)
-    norm_3_3 = Fraction(3 * max(buckets_3_3), 8)
+    # Direct weighted subset-sum histograms for all 3 special instances: (8, 255), (3, 3), and (5, 3)
+    d255, hw255, hb255 = weighted_and_binom_histograms(8, 255)
+    norm_255 = Fraction(255 * max(hw255.values()), 1 << 8)
+    check(
+        d255 == 8 and hw255 == hb255 and norm_255 == Fraction(8925, 128) and norm_255 >= Fraction(255, 9),
+        "S3_NORM_8925_128",
+        "direct weighted histogram norm(8, 255) = 8925/128",
+    )
+    d33, hw33, hb33 = weighted_and_binom_histograms(3, 3)
+    norm_3_3 = Fraction(3 * max(hw33.values()), 8)
     cent_3_3 = Fraction(3 * comb_exact(3, 1), 8)
-    check(norm_3_3 == Fraction(9, 8) and norm_3_3 == cent_3_3, "S3_EQ_3_3", "a=q=3 equality 9/8 == 9/8")
-    buckets_3_5 = [0, 0, 0]
-    for j_v in range(6):
-        buckets_3_5[j_v % 3] += comb_exact(5, j_v)
-    norm_3_5 = Fraction(3 * max(buckets_3_5), 32)
+    check(
+        d33 == 2 and hw33 == hb33 and norm_3_3 == Fraction(9, 8) and norm_3_3 == cent_3_3,
+        "S3_EQ_3_3",
+        "direct weighted histogram a=q=3 equality 9/8 == 9/8",
+    )
+    d35, hw35, hb35 = weighted_and_binom_histograms(5, 3)
+    norm_3_5 = Fraction(3 * max(hw35.values()), 32)
     cent_3_5 = Fraction(3 * comb_exact(5, 2), 32)
-    check(norm_3_5 == Fraction(33, 32) and cent_3_5 == Fraction(30, 32) and norm_3_5 > cent_3_5, "S3_WRAP_3_5", "wrap-around 33/32 > 30/32")
+    check(
+        d35 == 2 and hw35 == hb35 and norm_3_5 == Fraction(33, 32) and cent_3_5 == Fraction(30, 32) and norm_3_5 > cent_3_5,
+        "S3_WRAP_3_5",
+        "direct weighted histogram wrap-around 33/32 > 30/32",
+    )
 
     # 5. Diagonal equality rectangle obstruction E_5: explicit check that both cross-corners (i,j), (j,i) are missing
     diag_set = {(i, i) for i in range(32)}
@@ -835,7 +888,23 @@ def verify_section4_circuits():
                 lucas_weights += 1
     check(lucas_weights == 425, "S4_LUCAS_CNT", f"all {lucas_weights} Lucas prime-power weights verified")
 
-    # 4. Exact integer-PTF sign-copy lift across all 8 assignments of 3*a*b - 2*c - 1 >= 0
+    # 4. Theorem 4 exact Boolean-monomial negative-term complementation & replication test (3*x0*x1 - 2*x2 >= 1)
+    #    Replacing -2*x2 by 2*(1 - x2) - 2 shifts threshold to 1 + 2 = 3 over A_mid = 5 Boolean features
+    bool_ties = 0
+    for x0 in (0, 1):
+        for x1 in (0, 1):
+            for x2 in (0, 1):
+                m0 = x0 * x1
+                orig_score = 3 * m0 - 2 * x2
+                if orig_score == 1:
+                    bool_ties += 1
+                lhs_b = orig_score >= 1
+                replicated_feats = (m0, m0, m0, 1 - x2, 1 - x2)
+                rhs_b = sum(replicated_feats) >= 3
+                check(lhs_b == rhs_b, "S4_BOOL_LIFT", "Theorem 4 Boolean-monomial complement+replication exact")
+    check(bool_ties == 1, "S4_BOOL_LIFT_TIE", "exact boundary tie 3*1*1 - 2*1 == 1 preserved")
+
+    # Auxiliary signed-domain (+/-1) 6-copy majority check on 3*sa*sb - 2*sc - 1 >= 0
     ties = 0
     for a in (0, 1):
         for b in (0, 1):
@@ -847,10 +916,9 @@ def verify_section4_circuits():
                 if score == 0:
                     ties += 1
                 lhs = score >= 0
-                # 6-copy lift: three copies of (sa*sb), two copies of (-sc), one copy of (-1)
-                pos_cnt = 3 * (1 if (sa * sb) == 1 else 0) + 2 * (1 if (-sc) == 1 else 0) + 0
+                pos_cnt = 3 * (1 if (sa * sb) == 1 else 0) + 2 * (1 if (-sc) == 1 else 0)
                 rhs = pos_cnt >= 3
-                check(lhs == rhs, "S4_SIGN_LIFT", "6-copy lift disagrees with integer score")
+                check(lhs == rhs, "S4_SIGN_LIFT", "auxiliary signed 6-copy lift exact")
     check(ties == 2, "S4_SIGN_TIES", "exact 2 zero-score ties preserved")
 
     # 5. Degree-only weighted THR o PTF o AC^0[q^e, fan-in <= f] budgets (Table 2: D_ell < m, conditional on
@@ -924,14 +992,18 @@ def verify_section4_circuits():
         "S4_BIAS_CTRL",
         "151/100 x - 249/100: joint rounding flips x=1, exact-bias & B_w=1 preserve",
     )
-    # Dependency regression: (201/100, -299/100) rounds to (2, -3) with no flip
+    # Dependency regression: (201/100, -299/100) rounds to (2, -3) with no flip (check BOTH original & rounded truth tables)
     w_alt, b_alt = Fraction(201, 100), Fraction(-299, 100)
+    w_alt0 = round_dyadic_nearest_even(w_alt, 0)
+    b_alt0 = round_dyadic_nearest_even(b_alt, 0)
+    orig_alt_tt = tuple((w_alt * x + b_alt) >= 0 for x in (0, 1))
+    rnd_alt_tt = tuple((w_alt0 * x + b_alt0) >= 0 for x in (0, 1))
     check(
-        round_dyadic_nearest_even(w_alt, 0) == Fraction(2, 1)
-        and round_dyadic_nearest_even(b_alt, 0) == Fraction(-3, 1)
-        and tuple((2 * x - 3) >= 0 for x in (0, 1)) == (False, False),
+        (w_alt0, b_alt0) == (Fraction(2, 1), Fraction(-3, 1))
+        and orig_alt_tt == (False, False)
+        and rnd_alt_tt == orig_alt_tt,
         "S4_BIAS_REG",
-        "201/100 x - 299/100 -> (2, -3) no flip",
+        "201/100 x - 299/100 -> (2, -3) preserves original (False, False) truth table",
     )
     print(
         "  [PASS] Part 4 (Section 4): 120 inverse blocks, 101 telescoping MAJ bounds, Lemma 4(3) 768*sqrt(R) checks, "
@@ -1165,7 +1237,8 @@ def verify_section5_obstructions():
         "exact 8 contaminated multiples of 25 in [8192, 12288)",
     )
 
-    # 7. Circuit boundaries: MOD_6 top-degree coeff c_16 over F_2, F_3, F_5 == (1, 1, 4), weak mod-6, & MAJ_7
+    # 7. Circuit boundaries: MOD_6 top-degree coeff c_16 mod (2, 3, 5) == (1, 1, 4),
+    #    general Lucas prime-power verification c_{q^a} == (-1)^{q^a} != 0 (mod q), weak mod-6, & MAJ_7 balance regression
     c16 = []
     for q_v in (2, 3, 5):
         acc = 0
@@ -1174,18 +1247,29 @@ def verify_section5_obstructions():
             acc += -term if ((16 - i) & 1) else term
         c16.append(acc % q_v)
     check(tuple(c16) == (1, 1, 4), "S5_MOD6_114", "MOD_6 c_16 mod (2, 3, 5) == (1, 1, 4)")
+    for q_v, exp_list in ((2, (1, 2, 3, 4)), (3, (1, 2, 3)), (5, (1, 2))):
+        for a_e in exp_list:
+            u_qa = ipow(q_v, a_e)
+            acc = 0
+            for j_v in range(0, u_qa + 1, 6):
+                term = comb_exact(u_qa, j_v)
+                acc += -term if ((u_qa - j_v) & 1) else term
+            exp_res = (q_v - 1) if ((u_qa & 1) == 1) else 1
+            check((acc % q_v) == exp_res and (acc % q_v) != 0, "S5_MOD6_LUCAS_QA", f"MOD_6 c_{u_qa} == (-1)^{u_qa} mod {q_v}")
     weak6 = tuple((3 * w + 4 * w * w) % 6 for w in range(7))
     check(weak6 == (0, 1, 4, 3, 4, 1, 0), "S5_WEAK6", "3w + 4w^2 mod 6 -> (0,1,4,3,4,1,0)")
+    # Majority-balance regression on 7 bits
     maj7_acc = 0
     for mask in range(128):
         w = mask.bit_count()
-        check(((2 * w) >= 7) == (w >= 4), "S5_MAJ7", "MAJ_7 equivalence")
+        check(((2 * w) >= 7) == (w >= 4), "S5_MAJ7_BAL_EQ", "MAJ_7 balance-regression equivalence")
         if w >= 4:
             maj7_acc += 1
     check(maj7_acc == 64, "S5_MAJ7_BAL", "MAJ_7 balanced 64/128")
     print(
         f"  [PASS] Part 5 (Section 5): 4,096 cubes (0), XOR (-2), box(9)==flow(9)==2,624, "
-        f"M_3^CRT(V_{{5,7}})=81009/1024 > 1, short-block 1/256 < 1/128, 128/128 rational ratio+tail bounds, 8 contam mults, MOD_6 (1,1,4)."
+        f"M_3^CRT(V_{{5,7}})=81009/1024 > 1, short-block 1/256 < 1/128, 128/128 rational ratio+tail bounds, "
+        f"8 contam mults, MOD_6 (1,1,4) & Lucas q^a checks, MAJ_7 balance."
     )
 
 

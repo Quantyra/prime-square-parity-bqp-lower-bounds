@@ -57,10 +57,12 @@
 We study the single-integer total ordinary $\BQP$ decision language
 $g_{>T}(N) := \bigoplus_{p > T(n)} \mathbf{1}[p^2 \mid N]$ (summed over
 primes $p > T(n)$) on $n$-bit integers $N \in [2^{n-1}, 2^n)$ (and $0$
-otherwise) for a polynomial-time computable threshold $T(n) \ge 2$ with
+otherwise) for an integer threshold $T(n) \ge 2$ computable in binary
+from $1^n$ in deterministic time polynomial in $n$, with
 $\lambda(n) := \lceil\log_2 T(n)\rceil$, $\log n = o(\lambda)$,
 $\lambda = o(n)$ (flagship $T(n) = 2^{\lceil n^{1/3}\rceil}$), and prove
-four unconditional lower-bound theorems alongside two sharp self-limiting
+four unconditional lower-bound theorems alongside a general fixed-schedule
+oblivious read-$r$ branching-program corollary and two sharp self-limiting
 proof-channel obstructions. First, $g_{>T} \in \BQP$ via Shor factoring
 and AKS primality, while every small-prime truncated surrogate
 $g_{>T,\le S}$ ($S \le T$) vanishes identically (incurring error $1/2$
@@ -73,9 +75,13 @@ heavy fibers, sequential Haussler--Long binary shattering, odd-modulus
 label orientation, and a reduction from Unique Set Disjointness
 ($\UDISJ$), we prove universal balanced two-party communication
 $\min_{\mathcal{B}\text{ balanced}} R_{1/3,\mathcal{B}}(g_{>T})
-= \Omega(n/(\lambda+1))$ ($\Omega(n^{2/3})$ at flagship $T$), together
-with a variable-low-block tail lemma giving multiparty
-number-on-the-forehead (NOF) communication
+= \Omega(n/(\lambda+1))$ ($\Omega(n^{2/3})$ at flagship $T$); generalizing
+the private-set argument and applying a meander-style segment separation
+(sharpened via Alon--Maass~\cite{am88}) immediately yields unconditional
+width $W_{\BP} \ge 2^{\Omega_r(n/(\lambda+1))}$ ($2^{\Omega_r(n^{2/3})}$)
+for every fixed constant-$r$ oblivious read-$r$ branching program (even
+with randomized state transitions). A variable-low-block tail lemma
+further gives multiparty number-on-the-forehead (NOF) communication
 $R_{1/3}^{\mathrm{NOF},d}(g_{>T}) = \Omega_d(n/\lambda)$
 ($\Omega_d(n^{2/3})$) and exact zero-tail $\GIP_{d,k_*}$ subarrays.
 Third, using exact signed-CRT planting $(W,V)$ directly on original
@@ -88,11 +94,13 @@ $257^{256} < 4\cdot 256^{256}$), yielding finite checkpoint lower bounds
 and---at the linear-window planting $B = \Theta_g(n)$---multipass space
 $S = \Omega_g(n/t)$ on deterministic scattered schedules (including
 even/odd schedules with zero consecutive bit pairs and arbitrary
-within-half orderings) and width
+within-half orderings) and sharper linear-exponent width
 $W_{\BP} \ge 2^{\Omega_g(n/k_{\mathrm{read}})}$ for bounded-alternation,
 bounded-gap oblivious read-$k_{\mathrm{read}}$ branching programs (while
-general oblivious read-$k$ branching-program lower bounds for $g_{>T}$
-remain open), alongside random-order streaming $S = \Omega(n/t)$ (reused
+the sharper linear exponent $2^{\Omega_r(n)}$ for unrestricted fixed
+oblivious schedules, growing read counts, coin-dependent schedules, and
+adaptive read-$2$ branching programs remain open), alongside
+worst-case-over-input random-order streaming $S = \Omega(n/t)$ (reused
 uniform permutation) and $S = \Omega(n/(t 2^t))$ (fresh independent
 permutations for $2^t(\lambda + t) = o(n)$), plus an exact periodic
 Gram-growth counterexample ($8925/128$ at $a=8, q=255$) for the complete
@@ -119,11 +127,13 @@ $\binom{m}{h_0-d}/\binom{m}{h_0} \le (\frac{m}{m+1})^{d(d+1)} \le
 \exp(-d(d+1)/(m+1))$ and full binomial tail bound capping the inherited
 certificate envelope $\varepsilon_{\mathrm{cert}} := M\eta_{\mathrm{proj}}$
 at $O(\sqrt{m\lambda}) = O(\sqrt{n})$ (distinct from actual error and true
-exact degree), alongside sharp $\MAJ$ and $\MOD_6$ boundaries. Finite
-witnesses, symbolic projection regressions, degree-only circuit budgets,
-and counterexamples are independently replayed in pure-Python zero-float
-arithmetic (\texttt{verify.py}, $134{,}626$ checks). This is an informal
-AI-assisted preprint, not Lean-formalized or peer-reviewed
+exact degree), alongside sharp $\MAJ$ and prime-power $\MOD_6$ exact-degree
+boundaries. Finite witnesses, symbolic projection regressions, complete
+finite scattered/random-order instances, degree-only circuit budgets, and
+counterexamples are independently replayed in pure-Python exact
+integer/rational arithmetic (\texttt{verify.py}, $134{,}654$ checks,
+paired with a syntactic AST safeguard). This is an informal AI-assisted
+preprint, not Lean-formalized or peer-reviewed
 ($\texttt{formal\_coverage} = 0$); ordinary $\BPP$ versus $\BQP$ remains
 strictly open.
 \end{abstract}
@@ -135,18 +145,22 @@ complexity is to establish unconditional lower bounds against rich
 restricted classical models for explicit total languages in $\BQP$ whose
 input is a \emph{single unstructured binary integer} $N \in [2^{n-1},
 2^n)$, with no pre-split modulus/residue tuple $(N,y)$ or algebraic group
-encoding supplied to the algorithm. Classical square-freeness and
-primality lower bounds~\cite{bds00,ass01} exploit small prime squares or
-local Hamming sensitivity, so they leave open whether a total
-single-integer $\BQP$ language can remain unconditionally hard across
-balanced communication partitions, scattered multipass streaming,
-read-$k$ checkpoints, and layered threshold-of-$\PTF$ circuits even after
-\emph{all} small primes up to a super-polynomial threshold $T(n)$ are
-strictly excised.
+encoding supplied to the algorithm. Classical square-freeness arguments~\cite{bds00} exploit small prime
+squares and local Hamming sensitivity, while Allender, Saks, and
+Shparlinski~\cite{ass01} (Sections~3.1--3.2) reduce majority to primality
+via Hamming-weight predicates, modular encodings, Chinese remaindering,
+and randomized arithmetic. Both lines leave open whether a total
+single-integer $\BQP$ parity language can remain unconditionally hard
+across balanced communication partitions, fixed-schedule oblivious
+read-$r$ branching programs, scattered multipass streaming, and layered
+threshold-of-$\PTF$ circuits even after \emph{all} small primes up to a
+super-polynomial threshold $T(n)$ are strictly excised.
 
 \subsection{Definition of \texorpdfstring{$g_{>T}$}{g\_\{>T\}}, standing parameters, and surrogate immunity}
-Let $T\colon \Z_{\ge 1} \to \Z_{\ge 2}$ be a polynomial-time computable
-integer threshold function, and for each input length $n \ge 2$ put
+Let $T\colon \Z_{\ge 1} \to \Z_{\ge 2}$ satisfy the standing computability
+hypothesis that the integer threshold $T(n) \ge 2$ is computable in binary
+from $1^n$ in deterministic time polynomial in $n$. For each input length
+$n \ge 2$, put
 \[
 H := 2^{n-1}, \qquad \lambda := \lceil\log_2 T(n)\rceil, \qquad
 D := 4T(n)^2 \le 2^{2\lambda+2}, \qquad
@@ -177,8 +191,9 @@ threshold-degree, and circuit parameters simultaneously.
 \begin{proposition}[$\BQP$ membership, surrogate immunity, bounded-period separation, and zero-tail projections]\label{prop:surrogate}
 \leavevmode
 \begin{enumerate}\setlength{\itemsep}{2pt}
-\item \emph{Total ordinary $\BQP$ membership.} For every polynomial-time
-computable threshold $T(n) \ge 2$, $g_{>T} \in \BQP$.
+\item \emph{Total ordinary $\BQP$ membership.} Whenever the integer
+threshold $T(n) \ge 2$ is computable in binary from $1^n$ in deterministic
+time polynomial in $n$, $g_{>T} \in \BQP$.
 \item \emph{Exact surrogate-transfer barrier and small-prime immunity.}
 Let $L, L'\colon \{0,1\}^n \to \{0,1\}$ satisfy $\Prb_\mu[L \neq L'] \le \eta$
 under a distribution $\mu$, and let $\psi\colon\{0,1\}^n \to [-1,1]$
@@ -219,7 +234,8 @@ $1/2 - 2^{-(k+1)}$ on uniform inputs of the embedded $\IP_k$ table.
 
 \begin{proof}
 For~(1), given $n$-bit $N$: if $N < 2^{n-1}$ output $0$; otherwise
-compute $T(n)$ deterministically in $\operatorname{poly}(n)$ time, run
+compute $T(n)$ in binary from $1^n$ deterministically in
+$\operatorname{poly}(n)$ time, run
 amplified Shor factoring~\cite{shor97} together with deterministic AKS
 primality testing~\cite{aks04} to obtain the complete prime factorization
 $N = \prod_i p_i^{e_i}$ (failure probability $\le 2^{-n}$, verified by
@@ -316,65 +332,81 @@ $(2^{k-1}(2^k - 1))/2^{2k} = 1/2 - 2^{-(k+1)}$ on $\IP_k$.
 \end{proof}
 
 \begin{remark}[Finite witnesses and symbolic CRT regression for Proposition~\ref{prop:surrogate} in \texttt{verify.py}]
-Same-length small-modulus non-determination is witnessed by the $7$-bit
-pair $75 \equiv 111 \pmod{36}$ ($75, 111 \in [64, 128)$) with
-$g_{>3}(75) = 1$ (prime square $5^2$) vs.\ $g_{>3}(111) = 0$.
-At $T = 3$ ($p_0 = 5, p_1 = 7$), the $24$-bit family
+At $T = 4$, the standing prime window is
+$\mathcal{P} = (4, 8] \cap \mathbb{P} = \{5, 7\}$, containing both
+selected primes $p_0 = 5$ and $p_1 = 7$ (checked explicitly via
+$4 < p \le 8$). Same-length small-modulus non-determination is witnessed
+by the $7$-bit pair $75 \equiv 111 \pmod{36}$ ($75, 111 \in [64, 128)$)
+with $g_{>4}(75) = 1$ (prime square $5^2$) vs.\ $g_{>4}(111) = 0$.
+At $T = 4$ ($p_0 = 5, p_1 = 7$), the $24$-bit family
 $N(x,y) = 4096 A_x + B_y$ with $A = (3256, 3131, 2962, 2837)$ and
 $B = (1222, 47, 1173, 1223)$ (indexing $x = 2x_1 + x_2$, $y = 2y_1 + y_2$)
-realizes exact zero-tail $\IP_2$ on all $16$ entries for $g_{>3}$, giving
-surrogate error $6/16 = 1/2 - 1/8$. The symbolic CRT recipe of part~(4)
-is directly executed for $T = 3, p_0 = 5, p_1 = 7$ ($M = 1225, w_0 = 12,
-h_0 = 12, n = 37, H = 2^{36}$), constructing $u_0 = 294$, $u_1 = 300$,
-and clean offset $l = 1190 \equiv 1 - 2^{36} \pmod{1225}$ and verifying
+realizes exact zero-tail $\IP_2$ on all $16$ entries for $g_{>4}$, giving
+surrogate error $6/16 = 1/2 - 1/8$. The algebraic CRT construction of
+part~(4) is regressed directly for $T = 4, p_0 = 5, p_1 = 7 \in (4, 8]$
+($M = 1225, w_0 = 12, h_0 = 12, n = 37, H = 2^{36}$, testing the algebraic
+CRT recipe with exhaustively verified zero tail outside the asymptotic
+$h_0 \ge 7n/8$ padding regime), constructing $u_0 = 294$, $u_1 = 300$, and
+clean offset $l = 1190 \equiv 1 - 2^{36} \pmod{1225}$ and verifying
 $N(x_0,x_1) \equiv 1 - x_i \pmod{p_i^2}$ with zero unselected prime
-squares and $g_{>3}(N(x)) = x_0 \oplus x_1$ on all $4$ inputs. Separately,
+squares and $g_{>4}(N(x)) = x_0 \oplus x_1$ on all $4$ inputs. Separately,
 the $34$-bit carry-free witness
 $N'(x,y) = 2082\cdot 2048^2 + 197 + 1176x + 975\cdot 2048y \equiv 1 \pmod 4$
 ($197 + 1176 = 1373 < 2048$, $975 < 2048$) satisfies the opposite local
 convention $N' \equiv x \pmod{25}$, $N' \equiv y \pmod{49}$ with exact
 complete repeated-prime sets $\{5,7\},\{5\},\{7\},\varnothing$, realizing
-$g(N'(x,y)) = g_{>3}(N'(x,y)) = x \oplus y$ with surrogate error $1/2$.
+$g(N'(x,y)) = g_{>4}(N'(x,y)) = x \oplus y$ with surrogate error $1/2$.
 \end{remark}
 
 \subsection{Positioning against prior work and overview of results}
 Previous unconditional lower bounds for number-theoretic languages fall
 into two complementary traditions. For single-integer predicates,
-Bernasconi--Damm--Shparlinski~\cite{bds00} and
-Allender--Saks--Shparlinski~\cite{ass01} establish average-sensitivity and
-constant-depth lower bounds for square-freeness and primality, while
-Viola~\cite{viola15} characterizes the communication complexity of binary
-addition; none of those methods isolate a high-threshold $\BQP$ parity
-immune to all prime squares $p \le T(n)$ across arbitrary balanced
-partitions, scattered streaming passes, or layered threshold-of-$\PTF$
-circuits. Conversely, companion preprint~\cite{fredriksen26} proves
+Bernasconi--Damm--Shparlinski~\cite{bds00} bound the average sensitivity
+of square-freeness, Allender--Saks--Shparlinski~\cite{ass01}
+(Sections~3.1--3.2) reduce majority to primality using Hamming-weight
+predicates, modular encodings, Chinese remaindering, and randomized
+arithmetic---a direct methodological predecessor to our Section~4
+reduction---and Viola~\cite{viola15} characterizes the communication
+complexity of binary addition. In contrast to~\cite{bds00,ass01}, our
+constructions excise all primes up to a super-polynomially large threshold
+$T(n)$, replace small-modulus encodings with short carry-free
+modular-inverse blocks targeting a single large prime square, control
+unselected prime-square parity contamination, and introduce a
+multiplicative weight-product budget against layered
+$\THR \circ \PTF \circ \AC^0[q^e, f]$ circuits, alongside universal
+balanced communication, fixed-schedule oblivious read-$r$, and scattered
+streaming lower bounds directly on original $g_{>T}$. Conversely,
+companion preprint~\cite{fredriksen26} proves
 binary-carry $U^3$, branching-program, $\AC^0[q_0]$, and factoring bounds
 for the \emph{multi-argument} quartic-residue language $L_{H_4}(N,y)$ on
 split semiprimes $N = pq$. Here the input is a \emph{single unstructured
 binary integer} $N \in [2^{n-1},2^n)$ with no modulus/argument split and
 no semiprime promise; every theorem below works directly on original
 $g_{>T}(N)$. Our techniques build on Razborov~\cite{razborov87,razborov92},
-Smolensky~\cite{smolensky87}, Babai--Nisan--Szegedy~\cite{bns92},
-Kalyanasundaram--Schnitger~\cite{ks92}, Haussler--Long~\cite{hl95},
-Lee--Shraibman~\cite{ls09}, Alman--Williams~\cite{aw15}, and
+Smolensky~\cite{smolensky87}, Alon--Maass~\cite{am88},
+Babai--Nisan--Szegedy~\cite{bns92}, Kalyanasundaram--Schnitger~\cite{ks92},
+Haussler--Long~\cite{hl95}, Lee--Shraibman~\cite{ls09},
+Alman--Williams~\cite{aw15}, and
 Srinivasan--Tripathi--Venkitesh~\cite{stv21}. Table~\ref{tab:summary}
 summarizes our main theorems and self-limiting obstructions.
 
 \begin{table}[t]
 \centering
 \small
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lll@{}}
 \toprule
 Result & Target model / proof channel on $g_{>T}(N)$ & Bound / obstruction (flagship $T = 2^{\lceil n^{1/3}\rceil}$) \\
 \midrule
 Thm.~\ref{thm:univ-comm} & Universal balanced 2-party comm.\ $\mathcal{B}$ &
   $\min_{\mathcal{B}} R_{1/3,\mathcal{B}}(g_{>T}) = \Omega(n/(\lambda+1))$ ($\Omega(n^{2/3})$) \\
+Cor.~\ref{cor:obliv-read-r} & Fixed-sched.\ oblivious read-$r$ BP (const.\ $r$) &
+  $W_{\BP} \ge 2^{\Omega_r(n/(\lambda+1))}$ ($2^{\Omega_r(n^{2/3})}$) \\
 Thm.~\ref{thm:nof} & Fixed-block $d$-party NOF / $\SYM\circ\AND_{d-1}$ &
   $R_{1/3}^{\mathrm{NOF},d} = \Omega_d(n/\lambda)$ ($\Omega_d(n^{2/3})$); exact $\GIP_{d,k_*}$ \\
 Thm.~\ref{thm:scatter} & Det.\ gap-$g$ ($B{=}\Theta_g(n)$) $t$-pass / read-$k_{\mathrm{read}}$ &
   $S = \Omega_g(n/t)$; $W_{\BP} \ge 2^{\Omega_g(n/k_{\mathrm{read}})}$ (bdd.\ alt.) \\
-Thm.~\ref{thm:scatter}(3) & Random-order $t$-pass streaming &
+Thm.~\ref{thm:scatter}(3) & Random-order $t$-pass stream.\ (worst-case $N$) &
   $\Omega(n/t)$ (reused), $\Omega(n/(t2^t))$ (fresh, $2^t(\lambda{+}t){=}o(n)$) \\
 Prop.~\ref{prop:periodic} & Periodic bit subset $I=\{0,d,\dots,(a-1)d\}$ &
   $\|G_I^{(q)}\|_\op = \frac{q}{2^a}\binom{a}{\lfloor a/2\rfloor} \ge \frac{q}{a+1}$ ($a{<}q$; $8925/128$) \\
@@ -607,10 +639,13 @@ promised input $(x,y)$ with $|x \cap y| \in \{0,1\}$,
 \le T^{-1} + O\bigl(2^{a-h} D^k + D^{3k}(2^{-a} + 2^{-n/2})\bigr) = o(1) \le \frac{1}{10}.
 \]
 Combining with the amplified $g_{>T}$-protocol solves $\UDISJ_{|I_*|}$
-with two-sided error $\le 1/5 \le 1/3$. By Razborov's distributional
-lower bound for unique set disjointness~\cite{razborov92} (building on
-Kalyanasundaram--Schnitger~\cite{ks92} for set intersection),
-$R_{1/3}(\UDISJ_m) = \Omega(m)$, yielding
+with two-sided error $\le 1/5 \le 1/3$. By standard constant-factor
+majority amplification and coin fixing, any $1/3$-error randomized
+protocol for $\UDISJ_m$ yields a deterministic protocol with arbitrarily
+small constant distributional error on Razborov's hard
+distribution~\cite{razborov92} (building on
+Kalyanasundaram--Schnitger~\cite{ks92} for set intersection), forcing
+$R_{1/3}(\UDISJ_m) = \Omega(m)$ and hence
 $R_{1/3,\mathcal{B}}(g_{>T}) = \Omega(|I_*|) = \Omega(k) = \Omega(n/(\lambda+1))$.
 \end{proof}
 
@@ -635,6 +670,113 @@ and two-sided $11^2$-contamination toggles
 (iv) $N = 3{,}590{,}337{,}047$ ($x=(0,0), L=12{,}823$, $[11]$, $g_{>4}\colon 0\to 1$)
 and (v) $N = 3{,}591{,}153{,}797$ ($x=(0,1), L=10{,}373$, $[7,11]$, $g_{>4}\colon 1\to 0$).
 \end{remark}
+
+The proof of Theorem~\ref{thm:univ-comm} does not rely on partitioning all
+$n$ bits evenly; it requires only two disjoint linear-sized private
+high-bit subsets, with all remaining high bits revealed publicly and
+absorbed into the CRT padding congruence. Combining this generalization
+with a segment-coloring separation (sharpened via the Alon--Maass meander
+lemma~\cite{am88}) immediately yields an unconditional exponential width
+lower bound for every fixed constant-$r$ oblivious read-$r$ branching
+program computing $g_{>T}$.
+
+\begin{corollary}[Generalized private-set communication and arbitrary fixed-schedule oblivious read-$r$ branching programs]\label{cor:obliv-read-r}
+Let $T(n)$ lie in the standing regime $\log n = o(\lambda)$, $\lambda = o(n)$
+and set $h := \lfloor n/3\rfloor$.
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \emph{Generalized private-set communication.} For every fixed
+constant $\alpha \in (0, 1/6]$ and all sufficiently large $n$, whenever
+$S_A, S_B \subseteq \{h, \dots, n-2\}$ are disjoint subsets with
+$|S_A|, |S_B| \ge \alpha n$, every $1/3$-error public-coin two-party
+protocol computing $g_{>T}$ in which Alice holds $S_A$, Bob holds $S_B$,
+and both players observe all remaining bits
+$\{0,\dots,n-1\} \setminus (S_A \cup S_B)$ requires
+\[
+R_{1/3,(S_A, S_B)}^{\mathrm{pub}}(g_{>T}) = \Omega_\alpha\!\left(\frac{n}{\lambda + 1}\right).
+\]
+\item \emph{Arbitrary fixed-schedule oblivious read-$r$ branching programs.}
+For every fixed integer $r \ge 1$, every layered oblivious read-$r$
+branching program of width $W_{\BP}$ computing $g_{>T}$ with worst-case
+error $\le 1/3$ along an arbitrary fixed (coin-independent) read schedule
+(allowing randomized state transitions) satisfies
+\begin{equation}\label{eq:obliv-read-r}
+W_{\BP} \ge 2^{\Omega_r(n / (\lambda + 1))}.
+\end{equation}
+At the flagship threshold $T(n) = 2^{\lceil n^{1/3}\rceil}$,
+$W_{\BP} \ge 2^{\Omega_r(n^{2/3})}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For~(1), put $c_\alpha := \min(\alpha/2, 1/128)$ and
+$k := \lfloor c_\alpha n / (\lambda + 1)\rfloor$ (so $k \ge 64$,
+$\lambda \ge 128$, and $\lambda \ge 10\log_2 n$ for all sufficiently large
+$n$). Then for every $r \in \{A, B\}$ and $I \subseteq [k]$ of size
+$s \ge k/8$, $\lambda s \le \lambda k < c_\alpha n \le \alpha n / 2 < |S_r|$,
+so $2^{-|S_r|} \le 2^{-\lambda s}$ and Lemmas~\ref{lem:col}
+and~\ref{lem:shat} hold verbatim, yielding $I_* \subseteq I_A \subseteq [k]$
+with $|I_*| \ge k/64$ and oriented residue pairs
+$(a_{i,0}, a_{i,1}), (b_{i,0}, b_{i,1})$ modulo $p_i^2$. Put
+$R_{\mathrm{pub}} := \{h, \dots, n-2\} \setminus (S_A \cup S_B)$. In the
+$\UDISJ_{|I_*|}$ reduction of Theorem~\ref{thm:univ-comm}, Alice and Bob
+use public randomness to sample $x_j \in \{0,1\}$ independently and
+uniformly for all $j \in R_{\mathrm{pub}}$, forming
+$X_{\mathrm{pub}} := \sum_{j \in R_{\mathrm{pub}}} x_j 2^j$; then they
+compute the unique CRT residue $A_{\mathrm{pad}}(X_{\mathrm{pub}}) \in [0, M_*)$
+satisfying
+$A_{\mathrm{pad}}(X_{\mathrm{pub}}) \equiv -2^{n-1} - X_{\mathrm{pub}} - a_{i,1} - b_{i,1} \pmod{p_i^2}$
+for every $i \in I_*$, draw $L$ uniformly from
+$\{L \in [0, 2^h) : L \equiv A_{\mathrm{pad}}(X_{\mathrm{pub}}) \pmod{M_*}\}$,
+and set $N := 2^{n-1} + X_A + X_B + X_{\mathrm{pub}} + L$. Given any fixed
+promised input pair $(x,y)$, $X_A$, $X_B$, and $X_{\mathrm{pub}}$ are
+mutually independent on disjoint bit sets and $L$ depends only on
+$X_{\mathrm{pub}}$, with $X_{\mathrm{pub}}$ uniform on $\{0,1\}^{R_{\mathrm{pub}}}$
+(density factor $1$) and $L \mid X_{\mathrm{pub}}$ having density at most
+$2M_* \le 2D^k$ on $\{0,1\}^h$. Hence the joint density of $N$ on
+$[2^{n-1}, 2^n)$ remains at most $(2D^k)(2D^{|I_A|})(1)(2M_*) \le 8D^{3k}$.
+Since $c_\alpha \le 1/128$ keeps $\log_2 D^{3k} \le 3n/64$, conditioning on
+$(X_A, X_B, X_{\mathrm{pub}})$ for $T < q \le 2^a$ and applying the
+$8D^{3k}$ density bound for $q > 2^a$ reproduces the identical
+$2^{-23n/192 + 1}$ exponential slack, proving
+$R_{1/3,(S_A, S_B)}^{\mathrm{pub}}(g_{>T}) = \Omega(|I_*|) = \Omega_\alpha(n/(\lambda+1))$.
+
+For~(2), let $\mathcal{S}$ be the fixed oblivious read-$r$ schedule over
+$\{0,\dots,n-1\}$, and put $U := \{h,\dots,n-2\}$ ($|U| \ge 2n/3 - 1$).
+Partition $U = \bigsqcup_{f=0}^r U_f$ by read multiplicity $f$ in
+$\mathcal{S}$; by pigeonhole, some $f \in \{0,\dots,r\}$ has
+$|U_f| \ge |U|/(r+1)$. If $f = 0$, splitting $U_0$ into disjoint sets
+$S_A, S_B$ of size $\lfloor |U_0|/2\rfloor \ge \frac{n}{4(r+1)}$ (for
+large $n$) allows Alice and Bob to simulate the branching program with $0$
+bits of communication (it never reads $S_A \cup S_B$, and the players
+share the program's transition coins), contradicting~(1). Now suppose
+$1 \le f \le r$. Restricting $\mathcal{S}$ to $U_f$ yields a sequence
+$\mathcal{S}_f$ of length $f|U_f|$. Partition $\mathcal{S}_f$ into
+$b := 4f^2$ contiguous segments $C_1,\dots,C_b$ of length at most
+$\lceil |U_f|/(4f)\rceil < |U_f|/(4f) + 1$, and let
+$\sigma(u) := \{j \in [b] : u \text{ appears in } C_j\}$ ($1 \le |\sigma(u)| \le f$).
+For each $u \in U_f$, the union $\bigcup_{j \in \sigma(u)} C_j$ has at
+most $f(|U_f|/(4f) + 1) = |U_f|/4 + f \le |U_f|/2$ entries (for
+$|U_f| \ge 4f$), so at least $|U_f|/2$ elements $v \in U_f$ satisfy
+$\sigma(u) \cap \sigma(v) = \varnothing$. Coloring $[b]$ uniformly into
+disjoint $I \sqcup J$ and setting $A(I) := \{u \in U_f : \sigma(u) \subseteq I\}$
+and $B(I) := \{v \in U_f : \sigma(v) \subseteq J\}$ (automatically disjoint
+since $\sigma(u) \neq \varnothing$) yields
+$\E_I[|A(I)|\cdot |B(I)|] \ge \frac{1}{2}|U_f|^2 \cdot 4^{-f}$. Thus some
+deterministic $I \sqcup J = [b]$ gives disjoint $S_A := A(I)$ and
+$S_B := B(I)$ with
+$|S_A|, |S_B| \ge \frac{|U_f|}{2\cdot 4^f} \ge \frac{n}{4(r+1)4^r} =: \alpha_r n$
+(for $n \ge 6$), and after ignoring public reads outside $S_A \cup S_B$,
+the schedule $\mathcal{S}$ has at most $b \le 4r^2$ alternating runs of
+$S_A$-reads and $S_B$-reads, hence at most $a \le 4r^2 - 1$ ownership
+changes (the meander lemma of Alon--Maass~\cite{am88}, Lemma~2.1, sharpens
+the alternation count from $4r^2 - 1$ to $O(r)$). Sharing the public bits
+and the program's randomized transition coins, Alice and Bob simulate the
+branching program by transmitting $\lceil\log_2 W_{\BP}\rceil$ bits at
+each ownership change (note $a \ge 1$, else one player evaluates the
+program with $0$ communication, contradicting~(1)), forcing
+$a\lceil\log_2 W_{\BP}\rceil \ge R_{1/3,(S_A, S_B)}^{\mathrm{pub}}(g_{>T})
+= \Omega_r(n/(\lambda+1))$, which yields~\eqref{eq:obliv-read-r}.
+\end{proof}
 
 We next turn to fixed-block $d$-party NOF communication ($d \ge 2$ fixed),
 where a naive fixed-cutoff prime-square tail incurs an $M^d$ density loss.
@@ -755,16 +897,19 @@ $S + 1 \ge 2^{\Omega_\ell(k_*) - O_\ell(\log n)} = 2^{\Omega_\ell(\min(\lambda, 
 
 \section{Signed-CRT Planting, Deterministic Scattered Streaming, Read-\texorpdfstring{$k$}{k} Checkpoints, and Periodic Gram Growth}
 
-The reductions of Section~2 work on fixed balanced or block partitions,
-but cannot by themselves control multipass streaming over arbitrary
-interleaved bit orders or read-$k$ branching programs. We now introduce
+The reductions of Section~2 yield $\Omega(n/(\lambda+1))$ communication
+and $2^{\Omega_r(n/(\lambda+1))}$ ($2^{\Omega_r(n^{2/3})}$) width for
+arbitrary constant-$r$ fixed-schedule oblivious read-$r$ branching
+programs (Corollary~\ref{cor:obliv-read-r}), but lose a factor of
+$\lambda$ relative to linear-in-$n$ space and width exponents and do not
+directly address multipass random-order streaming. We now introduce
 exact signed-CRT planting directly on original $g_{>T}$, prove a
 deterministic bounded-gap scattered Gram norm bound via backward
-predecessor charging, deduce multipass scattered streaming and
-bounded-alternation read-$k$ lower bounds, record the complementary
-random-order streaming bounds, and prove an exact periodic Gram-growth
-counterexample for the complete modular character family showing why
-cardinality alone does not control $\|G_I^{(q)}\|_\op$.
+predecessor charging, deduce linear-in-$n$ multipass scattered streaming
+and sharper linear-exponent bounded-alternation read-$k$ lower bounds,
+record the complementary random-order streaming bounds, and prove an exact
+periodic Gram-growth counterexample for the complete modular character
+family showing why cardinality alone does not control $\|G_I^{(q)}\|_\op$.
 
 \begin{lemma}[Signed-CRT planting and Fourier channel directly on original $g_{>T}$]\label{lem:signed-crt}
 Let $T(n) \ge 2$ lie in the standing regime, $1 \le k \le J$, and
@@ -864,9 +1009,10 @@ nonzero rational of denominator at most $R^2$, so $\|\theta - \theta'\| \ge R^{-
 
 \begin{remark}[Finite signed-CRT dependence check in \texttt{verify.py}]
 At $T = 8$, $H = 65{,}536$, $P_1 = \{11\}$, $P_2 = \{13\}$ ($11^2\cdot 13^2 = 20{,}449$,
-with $3$ multiples in $[H,2H)$), an exhaustive $65{,}536$-input scan
-cross-checked against an independent $4$-progression expansion of both $Z$
-and $\E_U[W - \chi_g V]$ verifies
+with $3$ multiples in $[H,2H)$), an exhaustive $65{,}536$-input sieve scan
+cross-checked against an independent $4$-progression expansion (evaluating
+the progression-side prime-square parity independently via trial-division
+factorization) verifies
 $Z = 258{,}037 / 262{,}144$, $\E_U[W - \chi_g V] = 8{,}378 / 262{,}144$,
 $E_{\mathrm{err}} = 4{,}189 / 262{,}144$, and exact uniqueness of all
 $120 \cdot 168 = 20{,}160$ nonzero CRT frequencies $(169i + 121j)\bmod 20{,}449$.
@@ -939,16 +1085,25 @@ a\log_2 W_{\BP} \ge 2\log_2\!\left(\frac{\gamma C}{K_g}\right).
 (Note that full pass reversals of an even/odd stream are also handled
 directly by~\eqref{eq:readk} with $a \le 2t - 1$ ownership changes.) When
 $A$ and $B'$ satisfy~(2) at the linear-window planting $B = \Theta_g(n)$
-and $a = O(k_{\mathrm{read}})$,~\eqref{eq:readk} yields
-$W_{\BP} \ge 2^{\Omega_g(n/k_{\mathrm{read}})}$. (Whether arbitrary
-oblivious read-$k_{\mathrm{read}}$ branching programs computing $g_{>T}$
-require exponential width remains open.)
-\item \emph{Random-order streaming:} For $t$-pass streaming on original
-$g_{>T}$ under a single reused uniform random permutation of all $n$ bit
-positions, $S = \Omega(n/t)$ (width $W_{\BP} \ge 2^{\Omega(n/t)}$); under
-$t$ fresh independent uniform permutations, $S = \Omega(n/(t 2^t))$
-(width $W_{\BP} \ge 2^{\Omega(n/(t 2^t))}$) whenever
-$2^t(\lambda + t) = o(n)$.
+and $a = O(k_{\mathrm{read}})$,~\eqref{eq:readk} yields the sharper
+linear-exponent bound $W_{\BP} \ge 2^{\Omega_g(n/k_{\mathrm{read}})}$.
+(Compare Corollary~\ref{cor:obliv-read-r}, which yields
+$W_{\BP} \ge 2^{\Omega_r(n/(\lambda+1))}$ for arbitrary fixed constant-$r$
+oblivious schedules; achieving the sharper linear exponent $2^{\Omega_r(n)}$
+for unrestricted fixed oblivious schedules, growing read counts,
+coin-dependent oblivious schedules, and adaptive read-$2$ branching
+programs remains open.)
+\item \emph{Random-order streaming:} For any randomized $t$-pass space-$S$
+streaming algorithm $F$ computing original $g_{>T}$ with
+worst-case-over-input error
+$\forall N,\; \Prb_{\pi,\rho}[F(N,\pi,\rho) \neq \chi_g(N)] \le 1/3$
+(where the permutation randomness $\pi$ is independent of $N$ and of the
+algorithm's internal coins $\rho$, with $\pi$ denoting the entire
+permutation tuple for fresh passes): under a single reused uniform random
+permutation of all $n$ bit positions, $S = \Omega(n/t)$ (width
+$W_{\BP} \ge 2^{\Omega(n/t)}$); under $t$ fresh independent uniform
+permutations, $S = \Omega(n/(t 2^t))$ (width
+$W_{\BP} \ge 2^{\Omega(n/(t 2^t))}$) whenever $2^t(\lambda + t) = o(n)$.
 \end{itemize}
 \end{enumerate}
 \end{theorem}
@@ -1033,9 +1188,13 @@ where $\widehat{\alpha}_\ell(\theta) := \E_{x_A}[\alpha_\ell(x_A)e(\theta\sum_{j
 and $\widehat{\tilde{\beta}}_\ell(\theta) := \E_{x_{B'}}[\tilde{\beta}_\ell(x_{B'})e(\theta\sum_{j\in B'}2^j x_j)]$.
 Crucially, $|\tilde{\beta}_\ell(x_{B'})|^2 = \mathbf{1}_{Y_\ell}(x_{B'})$
 identically, so $\E[|\alpha_\ell|^2] = \Prb[X_\ell]$ and
-$\E[|\tilde{\beta}_\ell|^2] = \Prb[Y_\ell]$. By the dual-Bessel inequality
-for the frame vectors $\phi_\theta(x_I) := e(-\theta\sum_{j\in I}2^j x_j)$
-with Gram matrix $G_I$,
+$\E[|\tilde{\beta}_\ell|^2] = \Prb[Y_\ell]$. Equip $L^2(\{0,1\}^I)$ with the Hermitian inner product
+$\langle f, g\rangle := \E_{x_I}[f(x_I)\overline{g(x_I)}]$, so that
+$\widehat{\alpha}_\ell(\theta) = \langle \alpha_\ell, \phi_\theta\rangle$
+and $\langle \phi_\theta, \phi_{\theta'}\rangle = G_I(\theta, \theta')$
+for the frame vectors $\phi_\theta(x_I) := e(-\theta\sum_{j\in I}2^j x_j)$.
+By the dual-Bessel inequality (since $G_I$ is Hermitian,
+$\|G_I^\top\|_\op = \|G_I\|_\op$),
 $\sum_{\theta\in\Phi}|\widehat{\alpha}_\ell(\theta)|^2 \le \|G_A\|_\op\,\Prb[X_\ell] \le K_g\,\Prb[X_\ell]$
 and $\sum_{\theta\in\Phi}|\widehat{\tilde{\beta}}_\ell(\theta)|^2 \le K_g\,\Prb[Y_\ell]$.
 Applying Cauchy--Schwarz over $\theta \in \Phi$ yields
@@ -1060,21 +1219,31 @@ checkpoint states yields $M_{\mathrm{rect}} \le W_{\BP}^a$ signed-factor
 rectangles (the final $(a+1)$-st run determines the output sign from its
 owner's input alone), proving~\eqref{eq:readk}.
 
-Finally, for random-order streaming, deleting the fixed leading bit
-$x_{n-1} = 1$ from a uniform random permutation $\pi$ of all $n$ positions
-induces a uniform random permutation $\tilde{\pi}$ of the $n - 1$ free
-positions $\{0,\dots,n-2\}$ (and cutting $\pi$ immediately after the
-$M$-th free bit leaves the fixed leading bit deterministic on both sides):
+Finally, for random-order streaming, because $\pi$ is independent of $N$
+and of the algorithm's private coins $\rho$, the worst-case-over-input
+error guarantee $\forall N,\; \Prb_{\pi,\rho}[F(N,\pi,\rho) \neq \chi_g(N)] \le 1/3$
+implies $\E_{U,\pi,\rho}[F(U,\pi,\rho) V(U)] \ge \gamma$ by
+Lemma~\ref{lem:signed-crt}(2). Deleting the fixed leading bit $x_{n-1} = 1$
+from a uniform random permutation $\pi$ of all $n$ positions induces a
+uniform random permutation $\tilde{\pi}$ of the $n - 1$ free positions
+$\{0,\dots,n-2\}$. Using public randomness independent of $\pi$, $\rho$,
+and $U$, we sample random cut positions as follows (defining a cut at
+$M = 0$ as cutting before the first free bit, so $L = \varnothing$ and
+$R = \{0,\dots,n-2\}$, and cutting at $M \ge 1$ immediately after the
+$M$-th free bit, leaving the fixed leading bit deterministic on both
+sides):
 \begin{itemize}\setlength{\itemsep}{1pt}
-\item \emph{Reused permutation ($p = 1/2$):} Draw \emph{one} independent
-random cut $M \sim \mathrm{Bin}(n-1, 1/2)$ and apply that same cut on
-every pass $1,\dots,t$. Then $A = \{\tilde{\pi}(1),\dots,\tilde{\pi}(M)\}$
-and $B' = \{\tilde{\pi}(M+1),\dots,\tilde{\pi}(n-1)\}$ are complementary
+\item \emph{Reused permutation ($p = 1/2$):} Draw \emph{one} public
+random cut $M \sim \mathrm{Bin}(n-1, 1/2)$ (independent of $\pi$, $\rho$,
+and $U$) and apply that same cut on every pass $1,\dots,t$. Then
+$A = \{\tilde{\pi}(1),\dots,\tilde{\pi}(M)\}$ and
+$B' = \{\tilde{\pi}(M+1),\dots,\tilde{\pi}(n-1)\}$ are complementary
 subsets of $\{0,\dots,n-2\}$ whose indicators each follow the exact i.i.d.\
 $\mathrm{Bernoulli}(1/2)$ product law across positions.
 \item \emph{Fresh independent permutations ($p = 2^{-t}$):} Draw $t$
 independent uniform permutations $\pi_1,\dots,\pi_t$ and $t$ independent
-cuts $M_1,\dots,M_t \sim \mathrm{Bin}(n-1, 1/2)$. Then
+public random cuts $M_1,\dots,M_t \sim \mathrm{Bin}(n-1, 1/2)$
+(independent of $\pi$, $\rho$, and $U$). Then
 $A = \bigcap_{j=1}^t L_j$ and $B' = \bigcap_{j=1}^t R_j$ each follow the
 exact i.i.d.\ $\mathrm{Bernoulli}(2^{-t})$ product law across
 $\{0,\dots,n-2\}$ (with all remaining free bits revealed publicly).
@@ -1128,11 +1297,22 @@ $R/H < 1/T$ and $R\sqrt{2H}/H < 1/T$, whence $\gamma > \frac{1}{3}(1 - 1/T) - 4/
 On $12$ bits, the even/odd read-$2$ schedule
 $(0,2,4,6,8,10,1,3,5,7,9,11,10,8,6,4,2,0,11,9,7,5,3,1)$ has max multiplicity
 $2$, $3$ ownership changes, gap $g = 2$, and $0$ consecutive pairs inside
-either side. For random-order streaming at $T = 65{,}536$, $k = 64$:
-$J = 5{,}709$, $s = 89$, $B = 2{,}176$, $\bitlen(178^{64}) = 479$,
-$513^{512} < 4\cdot 512^{512}$, $2^{18}\cdot 2^{94} \le 2^{B/8}$, and
-$12(2^{B/8} + 2)2^{200} < 178^{64}$ ($> 200$ bits of discrepancy slack,
-contrasted with the retained falsifier $2^{B/4} > 178^{64}$).
+either side. For random-order streaming, \texttt{verify.py} instantiates the complete
+concrete fresh-permutation parameter set $t = 3$ ($p = 2^{-3} = 1/8$),
+$w_{\mathrm{rnd}} = 16{,}384/p = 131{,}072$, $T = 65{,}536$ ($\lambda = 16$),
+$k = 64$, and $n = 2 B w_{\mathrm{rnd}} + 1 = 570{,}425{,}345$: certifying
+$J = 5{,}709$, $s = 89$, $B = 2{,}176$, exact planting-count recovery
+$\lfloor (n-1)/(2 w_{\mathrm{rnd}}(2\lambda+2))\rfloor = 64$, window fit
+$2 B w_{\mathrm{rnd}} \le n - 1$, $\bitlen(178^{64}) = 479$,
+$513^{512} < 4\cdot 512^{512}$, $L_{\mathrm{rnd}} = 8$, exact exceptional
+prefix count $2\sum_{i=0}^{8}\binom{4352}{i} \le E_B^{\mathrm{rnd}} = 2\cdot 2^{94}$,
+nonexceptional transitions $w_{\mathrm{rnd}}(L_{\mathrm{rnd}} + 1) > 64 B / p$,
+$w_{\mathrm{rnd}} E_B^{\mathrm{rnd}} \le 2^{B/8}$, integer-exponent
+derivation of $\gamma - 2^{-B} Z > \frac{1}{3}(1 - 1/T) - 5/T > 1/4$, and
+$> 200$ bits of discrepancy slack
+($4(2 + w_{\mathrm{rnd}} E_B^{\mathrm{rnd}})2^{200} < 178^{64}$ and
+$12(2^{B/8} + 2)2^{200} < 178^{64}$, contrasted with the retained falsifier
+$2^{B/4} > 178^{64}$).
 \end{remark}
 
 We next show that cardinality alone cannot control the Gram norm of the
@@ -1168,12 +1348,14 @@ binomial coefficient $\binom{a}{r}$, maximized at $\binom{a}{\lfloor a/2\rfloor}
 by $\sum_{r=0}^a \binom{a}{r} = 2^a$, $\max_r \binom{a}{r} \ge 2^a/(a+1)$.
 \end{proof}
 
-In \texttt{verify.py}, Proposition~\ref{prop:periodic} is certified by
-computing actual weighted subset sums $\sum_{i=0}^{6} 2^{id}x_i \bmod q$
-and matching full residue histograms across all $64$ odd moduli
-$3 \le q \le 129$ ($\ord_{129}(2) = 14$), at $a = 8, q = 255$
-($\ord_{255}(2) = 8$, exact norm $8925/128 \ge 255/9$), at $a = q = 3$
-(exact equality $9/8 = 9/8$), and at the wrap-around control $a = 5, q = 3$
+In \texttt{verify.py}, Proposition~\ref{prop:periodic} is certified by a
+direct weighted subset-sum histogram helper evaluating
+$\sum_{i=0}^{a-1} 2^{id}x_i \bmod q$ over all $2^a$ binary inputs and
+comparing against independently constructed binomial histograms across all
+$64$ odd moduli $3 \le q \le 129$ at $a = 7$ ($\ord_{129}(2) = 14$), as
+well as directly on all three special instances: $a = 8, q = 255$
+($\ord_{255}(2) = 8$, exact norm $8925/128 \ge 255/9$), $a = q = 3$
+(exact equality $9/8 = 9/8$), and the wrap-around control $a = 5, q = 3$
 (exact norm $33/32 > 30/32$, illustrating that wrap-around can strictly
 increase the norm when $a \ge q$). Separately, on the equality diagonal
 $E_5 = \{(i,i) : 0 \le i < 32\}$, \texttt{verify.py} checks explicitly
@@ -1307,7 +1489,7 @@ $\F_q$-polynomial of degree $d_0$ for $g_{>T}$, set $r := 96\bitlen(m+1)$
 and $r_0 := r - 1$ (odd; note $m \ge 1 \implies \bitlen(m+1) \ge 2$ and
 $r_0 \ge 95\bitlen(m+1)$), Booleanize each of $r_0$ independent copies via
 $B_q(y) := 1 - (y-1)^{q-1} \in \{0,1\}\subseteq \F_q$, and compose with
-exact multilinear $\MAJ_{r_0}$ of degree $r_0$. By Hoeffding's inequality,
+exact multilinear $\MAJ_{r_0}$ of degree at most $r_0$. By Hoeffding's inequality,
 the amplified per-slice error is at most
 $\exp(-r_0/18) < \frac{1}{64(m+1)}$ at degree
 $D_{\mathrm{tot}} \le r_0(q-1)d_0 < r(q-1)d_0$. Summing over the $M$
@@ -1317,9 +1499,16 @@ $M(\eta_{\mathrm{proj}} + \frac{1}{64(m+1)}) < 1/4$. Fixing the coins
 yields a deterministic polynomial with $2^{-m}|\mathcal{E}| < 1/4$,
 forcing $D_{\mathrm{tot}} > \sqrt{m}/4$, which yields the first bound
 in~\eqref{eq:direct-deg} ($4 \cdot 96 = 384$). For exact degree
-$d = \deg_\F(g_{>T})$, no amplification is needed: the $M$-slice sum gives
-a degree-$d$ polynomial for $\MAJ_m$ with disagreement fraction at most
-$M\eta_{\mathrm{proj}} = 2^{-\lambda + O(\log n)}$. For $d \le h_0/4$,
+$d = \deg_\F(g_{>T})$, no amplification is needed: if $Q$ is an exact
+degree-$d$ $\F$-polynomial computing $g_{>T}$, drawing independent random
+offsets $\mathbf{l} = (l_M,\dots,l_m)$ defines a random degree-$\le d$
+polynomial $P_{\mathbf{l}}(x) := \sum_{w=M}^m Q(N(x, l_w))$ whose
+expected disagreement fraction satisfies
+$\E_{\mathbf{l}}\Prb_x[P_{\mathbf{l}}(x) \neq \MAJ_m(x)] \le M\eta_{\mathrm{proj}}$.
+By averaging, there exists a deterministic offset family $\mathbf{l}^*$
+attaining actual disagreement fraction
+$\varepsilon_{\mathrm{actual}} := \Prb_x[P_{\mathbf{l}^*}(x) \neq \MAJ_m(x)]
+\le M\eta_{\mathrm{proj}} = 2^{-\lambda + O(\log n)}$. For $d \le h_0/4$,
 since $1 - u \ge e^{-2u}$ on $[0, 1/2]$ and
 $2^{-m}\binom{m}{h_0} \ge (m+1)^{-1}$,
 \[
@@ -1498,7 +1687,7 @@ exact bottom features), follow each copy with the unconditional
 Booleanization map $B_q(z) := 1 - (z - 1)^{q-1} \in \{0,1\} \subseteq \F_q$
 (costing factor $q - 1$ and forcing $\{0,1\}$-valued outputs even off the
 good bottom event), and compose with exact multilinear $\MAJ_\ell$ (degree
-$\ell$). By the choice of odd $\ell$, the union bound over all $b$ middle
+at most $\ell$). By the choice of odd $\ell$, the union bound over all $b$ middle
 $\PTF$s gives conditional failure probability at most
 $b\cdot 2^\ell \cdot 128^{-(\ell+1)/2} \le 1/128$, and every middle output
 lies strictly in $\{0,1\} \subseteq \F_q$ at degree
@@ -1611,17 +1800,23 @@ $|E(x)| < \Delta \le |I(x)|$ prevents sign changes (with $I(x) = 0$
 excluded by $|I(x)| \ge \Delta > 0$).
 \end{proof}
 
-\begin{remark}[Sharp bias-rounding and hybrid-core controls in \texttt{verify.py}]
-The distinction between $s_0 2^{-B_w - 1} < \Delta$ and
-$(s_0+1)2^{-B_w-1} < \Delta$ is sharp: for
-$\frac{151}{100}x - \frac{249}{100} \ge 0$ ($s_0 = 1$, truth table
-$(\mathrm{False},\mathrm{False})$, minimum margin $\Delta = 98/100 \in (1/2, 1)$),
-joint $B_w = 0$ rounding produces $2x - 2 \ge 0$, flipping $x = 1$ to
-$\mathrm{True}$, whereas keeping exact bias ($2x - 249/100 \ge 0$) or
-increasing precision to $B_w = 1$ ($\frac{3}{2}x - \frac{5}{2} \ge 0$,
-$(s_0+1)2^{-2} = 1/2 < 98/100$) preserves $(\mathrm{False},\mathrm{False})$.
-By contrast, the regression control $\frac{201}{100}x - \frac{299}{100} \ge 0$
-rounds jointly at $B_w = 0$ to $(2,-3)$ with no flip. For~(3),
+\begin{remark}[Sharp bias-rounding, replication, and hybrid-core controls in \texttt{verify.py}]
+In \texttt{verify.py}, the exact Theorem~\ref{thm:thr-ptf} Boolean-monomial
+negative-term complementation and replication identity is verified on all
+$8$ inputs for $3x_0 x_1 - 2x_2 \ge 1 \iff 3x_0 x_1 + 2(1 - x_2) \ge 3$
+(preserving the boundary tie at score $1$, alongside an auxiliary
+$\{\pm 1\}$-domain $6$-copy majority check). The distinction between
+$s_0 2^{-B_w - 1} < \Delta$ and $(s_0+1)2^{-B_w-1} < \Delta$ is sharp: for
+$\frac{151}{100}x - \frac{249}{100} \ge 0$ ($s_0 = 1$, original truth
+table $(\mathrm{False},\mathrm{False})$, minimum margin
+$\Delta = 98/100 \in (1/2, 1)$), joint $B_w = 0$ rounding produces
+$2x - 2 \ge 0$, flipping $x = 1$ to $\mathrm{True}$, whereas keeping
+exact bias ($2x - 249/100 \ge 0$) or increasing precision to $B_w = 1$
+($\frac{3}{2}x - \frac{5}{2} \ge 0$, $(s_0+1)2^{-2} = 1/2 < 98/100$)
+preserves the original $(\mathrm{False},\mathrm{False})$ truth table. By
+contrast, the regression control $\frac{201}{100}x - \frac{299}{100} \ge 0$
+evaluates both its original and jointly $B_w = 0$-rounded $(2,-3)$ truth
+tables identically to $(\mathrm{False},\mathrm{False})$. For~(3),
 $4x - 2 + y \ge 0$ ($I = 4x - 2$, $|I| = 2 > 1 \ge |y|$) evaluates to
 $(0,0,1,1) = x$ on $\{0,1\}^2$.
 \end{remark}
@@ -1679,7 +1874,7 @@ $T^2 \ge 2^{d+1} = 2L$,
 \end{equation}
 with strictly positive growing exponents $2^d - 2d - 1 = 1, 7, 21$ for
 $d = 3, 4, 5$.
-\item \emph{Finite carry-free block transfer and short-block necessity.}
+\item \emph{Finite carry-free block transfer and short-block control.}
 For every $d \ge 2$, on $d$ disjoint carry-free blocks of lengths $\ge A$,
 \begin{equation}\label{eq:block-transfer}
 \bigl|\mathcal{M}_d^{\mathrm{blocks}}(V) - \mathcal{M}_d^{\mathrm{CRT}}(V)\bigr|
@@ -1697,13 +1892,16 @@ $dA \le n - 1$ (e.g.\ $k = \Theta_d(n/\lambda)$ small enough that
 $4dLB \le n - 1$ while $R = o(\sqrt{H})$), the transfer error is at most
 $2^{-LB}$ and the unweighted box-norm moment grows exponentially
 ($\mathcal{M}_d^{\mathrm{blocks}}(V) \gg 1$), rendering unweighted BNS
-box-norm transfer on $V$ vacuous. (Both restrictions are necessary: at
-$d = 2$, $2^d - 2d - 1 = -1$ and for $k = 1, s = J$ one has
+box-norm transfer on $V$ vacuous. (The condition $d \ge 3$ is essential
+for the displayed general growth conclusion---at $d = 2$,
+$2^d - 2d - 1 = -1$ and for $k = 1, s = J$ one has
 $\mathcal{M}_2^{\mathrm{CRT}}(V_P) = \frac{\sum_{p\in P}(p^2-1)}{(2s)^4}
-= O(\lambda^3/T) = o(1)$; and on short blocks where $2^A$ is too small,
-the transfer error in~\eqref{eq:block-lb} cannot be dropped---at $T = 4$,
-$P = \{5,7\}$, $d = 3$, $k = 1$ on $1$-bit blocks
-$N = 64 + x + 2y + 4z \in [64, 71]$, $V \equiv 1/2$ and
+= O(\lambda^3/T) = o(1)$---and some block-length lower bound is required
+for uniform transfer, with $A \ge 4LB$ serving as a convenient sufficient
+condition; on short blocks where $2^A$ is too small, the transfer error
+in~\eqref{eq:block-lb} cannot be dropped: at $T = 4$, $P = \{5,7\}$,
+$d = 3$, $k = 1$ on $1$-bit blocks $N = 64 + x + 2y + 4z \in [64, 71]$,
+$V \equiv 1/2$ and
 $\mathcal{M}_3^{\mathrm{blocks}}(V) = 1/256 < 1/128 = 2^{-9}\cdot 4^1$.)
 \end{enumerate}
 \end{theorem}
@@ -1722,11 +1920,15 @@ $V$ via~\eqref{eq:V-fourier} yields
   \prod_{r=1}^d \prod_{b=0}^1 A_r\!\left(\sum_{\omega : \omega_r = b}\theta_\omega\right),
 \qquad A_r(u) := \E_{x_r}[e(2^{a_r} u x_r)].
 \end{equation}
-Over the complete odd group $\Z/Q\Z$, $\gcd(2^{a_r}, Q) = 1$ makes the
-character average equal $\mathbf{1}[u \in \Z]$ for rational $u$
-(equivalently $\mathbf{1}[Q \mid a]$ when $u = a/Q$), and the $2d$
-orthogonality equations $\sum_{\omega:\omega_r=b} a_\omega \equiv 0 \pmod Q$
-($b \in \{0,1\}$) are equivalent to $\sum_\omega a_\omega \equiv 0$ and
+Over the complete odd group $\Z/Q\Z$ (with $Q$ odd, or with $Q$ replaced
+by the common odd CRT modulus $\prod_{p \in \bigcup_i P_i} p^2$ in the
+complete-CRT evaluation of $\mathcal{M}_d^{\mathrm{CRT}}(V)$),
+$\gcd(2^{a_r}, Q) = 1$ makes the character average satisfy
+$\frac{1}{Q}\sum_{x=0}^{Q-1} e(2^{a_r} u x) = \mathbf{1}[u \in \Z]$ for
+every $u \in Q^{-1}\Z$ (equivalently $\mathbf{1}[Q \mid a]$ when
+$u = a/Q$), and the $2d$ orthogonality equations
+$\sum_{\omega:\omega_r=b} a_\omega \equiv 0 \pmod Q$ ($b \in \{0,1\}$)
+are equivalent to $\sum_\omega a_\omega \equiv 0$ and
 $\sum_\omega \omega_r a_\omega \equiv 0 \pmod Q$ ($1 \le r \le d$). The
 $(d+1) \times L$ constraint matrix with columns $(1, \omega_1,\dots,\omega_d)^\top$
 contains the unit-triangular $(d+1)\times(d+1)$ submatrix at
@@ -1799,11 +2001,14 @@ sharp $\MAJ$ and $\MOD_6$ boundaries of Theorem~\ref{thm:thr-ptf}.
 \begin{theorem}[Exact-degree contamination-envelope ceiling and circuit boundaries]\label{thm:contam-obs}
 Retain odd $m = 2h_0 + 1$, $M = (m+1)/2$, and
 $\eta_{\mathrm{proj}} = T^{-1} + 2D\sqrt{2H}/2^h$ from
-Lemma~\ref{lem:circuit-tools}. Distinguish the actual aggregated
-contamination error $\varepsilon_{\mathrm{actual}}$ of the $M$-slice
-projection from the inherited certified error envelope
-$\varepsilon_{\mathrm{cert}} := M\eta_{\mathrm{proj}}$ (which satisfies
-$\varepsilon_{\mathrm{actual}} \le \varepsilon_{\mathrm{cert}}$).
+Lemma~\ref{lem:circuit-tools}. For the $M$-slice carry-free projection
+$P_{\mathbf{l}^*}$ (using a deterministic offset family $\mathbf{l}^*$
+witnessing the averaging step of Lemma~\ref{lem:circuit-tools}(2), or
+equivalently the expectation $\E_{\mathbf{l}}\Prb_x[P_{\mathbf{l}}(x) \neq \MAJ_m(x)]$),
+distinguish the actual aggregated contamination error
+$\varepsilon_{\mathrm{actual}}$ from the inherited certified error
+envelope $\varepsilon_{\mathrm{cert}} := M\eta_{\mathrm{proj}}$ (which
+satisfies $\varepsilon_{\mathrm{actual}} \le \varepsilon_{\mathrm{cert}}$).
 \begin{enumerate}\setlength{\itemsep}{2pt}
 \item \emph{Exact central-binomial ratio and full-tail bounds.} For every
 integer $0 \le d \le h_0$,
@@ -1840,16 +2045,23 @@ $\varepsilon'_{\mathrm{cert}} \le 2^{-\Omega(n^{2/3 - 2\epsilon})}$.
 This ceiling constrains only the inherited proof envelope
 $\varepsilon_{\mathrm{cert}}$---neither $\varepsilon_{\mathrm{actual}}$ nor
 the true exact degree $\deg_\F(g_{>T})$.
-\item \emph{Sharp $\MAJ$ and $\MOD_6$ boundaries of Theorem~\ref{thm:thr-ptf}.}
+\item \emph{Sharp $\MAJ$ and $\MOD_6$ exact-degree boundaries of Theorem~\ref{thm:thr-ptf}.}
 The top majority gate $\MAJ_m$ has $A_{\mathrm{top}} = m$ ($\tau = 1$),
 saturating the weight-product condition $\alpha + \tau < 1$. Moreover,
-$\MOD_6$ on $16$ Boolean variables has exact top-degree multilinear
-coefficient $c_{16} = \sum_{0 \le i \le 16,\, 6 \mid i}(-1)^{16-i}\binom{16}{i}$
-satisfying $c_{16} \bmod (2, 3, 5) = (1, 1, 4)$ (all nonzero, ruling out
-direct low exact-degree substitution over $\F_2, \F_3, \F_5$), while the
-weak mod-$6$ degree-$2$ polynomial $3w + 4w^2 \bmod 6$ maps
-$w \in \{0,\dots,6\}$ to $(0, 1, 4, 3, 4, 1, 0)$ (non-Boolean nonzero
-values).
+for every prime $q$ and every prime-power arity $u = q^a$ ($a \ge 1$),
+the top-degree multilinear coefficient of $\MOD_6(x_1,\dots,x_u) := \mathbf{1}[6 \mid |x|]$
+satisfies
+\[
+c_{q^a} := \sum_{\substack{0 \le j \le q^a\\ 6 \mid j}} (-1)^{q^a - j}\binom{q^a}{j}
+\equiv (-1)^{q^a} \not\equiv 0 \pmod q,
+\]
+so $\deg_{\F_q}(\MOD_6) = q^a$ on all prime-power arities over every
+prime field $\F_q$ (ruling out direct low exact-degree substitution over
+any prime field, while remaining distinct from probabilistic-degree bounds
+and unrestricted $\AC^0[6]$ lower bounds). In particular,
+$c_{16} \bmod (2, 3, 5) = (1, 1, 4)$, while the weak mod-$6$ degree-$2$
+polynomial $3w + 4w^2 \bmod 6$ maps $w \in \{0,\dots,6\}$ to
+$(0, 1, 4, 3, 4, 1, 0)$ (non-Boolean nonzero values).
 \end{enumerate}
 \end{theorem}
 
@@ -1867,41 +2079,59 @@ $0 \le i \le h_0 - d$ and $2^{-m}\binom{m}{h_0} \le 1$, summing over the
 $h_0 - d + 1 \le m + 1$ terms yields~\eqref{eq:contam-tail}.
 Part~(2) follows immediately from comparing~\eqref{eq:contam-tail} with
 $\varepsilon_{\mathrm{cert}} \ge 2^{-\lambda}$ and taking logarithms.
-Part~(3) is immediate from direct multilinear expansion; in
-\texttt{verify.py}, the exact rational ratio bound in~\eqref{eq:contam-binom}
-and the exact rational full-tail bound in~\eqref{eq:contam-tail} (prior to
-the analytic $1 - u \le e^{-u}$ step) are checked for all $128$ values
-$0 \le d \le 127$ at $m = 255$, alongside the exact $8$ odd-contaminated
-multiples of $25$ in $[8192, 12288)$ at $T = 4$
-($8450, 8575, 9025, 9075, 9800, 11025, 12100, 12250$), exact $\MAJ_7$
-balance ($64/128$), and the $\MOD_6$ residues $(1,1,4)$ and
-weak-polynomial trace $(0,1,4,3,4,1,0)$.
+For~(3), the $\MAJ_m$ weight saturation $A_{\mathrm{top}} = m$ is
+immediate. For $\MOD_6$ on $u = q^a$ variables ($q$ prime, $a \ge 1$),
+inclusion--exclusion on $\{0,1\}^u$ gives top multilinear coefficient
+$c_{q^a} = \sum_{0 \le j \le q^a,\, 6 \mid j} (-1)^{q^a - j}\binom{q^a}{j}$;
+by Lucas's theorem, $\binom{q^a}{j} \equiv 0 \pmod q$ for every
+$1 \le j \le q^a - 1$, and because $6$ does not divide the prime power
+$q^a$, only the $j = 0$ term survives modulo $q$, leaving
+$c_{q^a} \equiv (-1)^{q^a} \not\equiv 0 \pmod q$ and hence
+$\deg_{\F_q}(\MOD_6) = q^a$. In \texttt{verify.py}, the exact rational
+ratio bound in~\eqref{eq:contam-binom} and the exact rational full-tail
+bound in~\eqref{eq:contam-tail} (prior to the analytic $1 - u \le e^{-u}$
+step) are checked for all $128$ values $0 \le d \le 127$ at $m = 255$,
+alongside the exact $8$ odd-contaminated multiples of $25$ in
+$[8192, 12288)$ at $T = 4$
+($8450, 8575, 9025, 9075, 9800, 11025, 12100, 12250$), the $\MOD_6$
+residues $c_{16} \bmod (2,3,5) = (1,1,4)$, explicit Lucas prime-power
+checks $c_{q^a} \equiv (-1)^{q^a} \pmod q$ for
+$q^a \in \{2,4,8,16,3,9,27,5,25\}$, the weak-polynomial trace
+$(0,1,4,3,4,1,0)$, and a $\MAJ_7$ majority-balance regression ($64/128$).
 \end{proof}
 
 \section{Explicit Scope, Attribution, and Non-Claims}
 
 \begin{enumerate}\setlength{\itemsep}{2pt}
 \item \textbf{Ordinary $\BPP$ versus $\BQP$ remains strictly open.}
-Every unconditional lower bound in Proposition~\ref{prop:surrogate} and
+Every unconditional lower bound in Proposition~\ref{prop:surrogate},
+Corollary~\ref{cor:obliv-read-r}, and
 Theorems~\ref{thm:univ-comm}--\ref{thm:thr-ptf} applies to restricted
 classical models (bounded-period approximators, small-prime truncated
-surrogates, balanced two-party communication, fixed-block $d$-party NOF,
-deterministic bounded-gap scattered and random-order streaming,
-bounded-alternation bounded-gap oblivious read-$k_{\mathrm{read}}$
-branching programs, and bounded-weight-product
+surrogates, balanced two-party communication, arbitrary fixed-schedule
+constant-$r$ oblivious read-$r$ branching programs, fixed-block $d$-party
+NOF, deterministic bounded-gap scattered and worst-case-over-input
+random-order streaming, bounded-alternation bounded-gap oblivious
+read-$k_{\mathrm{read}}$ branching programs, and bounded-weight-product
 $\THR \circ \PTF \circ \AC^0[q^e, f]$ circuits)---not general
 $\mathrm{P}/\mathrm{poly}$, $\TC^0$, $\AC^0[6]$, or $\BPP$.
 \item \textbf{Explicit boundaries on read-$k$, streaming, and circuit classes.}
-Theorem~\ref{thm:scatter}(3) requires bounded alternation
+Corollary~\ref{cor:obliv-read-r} proves unconditional width
+$W_{\BP} \ge 2^{\Omega_r(n/(\lambda+1))}$ ($2^{\Omega_r(n^{2/3})}$) for
+arbitrary fixed constant-$r$ oblivious read-$r$ branching programs (even
+with randomized state transitions), while Theorem~\ref{thm:scatter}(3)
+achieves the sharper linear-exponent bound
+$W_{\BP} \ge 2^{\Omega_g(n/k_{\mathrm{read}})}$ under bounded alternation
 $a = O(k_{\mathrm{read}})$ and bounded local gap $g$ on linearly long
-covered windows ($B = \Theta_g(n)$) for deterministic read-$k_{\mathrm{read}}$
-exponential width, and requires $2^t(\lambda + t) = o(n)$ for fresh
-random-order passes; general oblivious read-$k$ branching programs (and
-adaptive read-$2$ branching programs) remain strictly open. Likewise,
-Theorem~\ref{thm:thr-ptf} requires prime-power moduli $q^e$ and weight
-product $\alpha + \tau < 1$; unrestricted $\MAJ$ ($A = m$), dense
-unrounded real-weight thresholds, and unbounded-fan-in $\MOD_6$ circuits
-remain open.
+covered windows ($B = \Theta_g(n)$), and requires $2^t(\lambda + t) = o(n)$
+for fresh random-order passes. Achieving the sharper linear exponent
+$2^{\Omega_r(n)}$ for unrestricted fixed oblivious read-$r$ schedules,
+extending to growing read counts or coin-dependent oblivious schedules,
+and proving adaptive read-$2$ branching-program lower bounds for $g_{>T}$
+remain open. Likewise, Theorem~\ref{thm:thr-ptf} requires prime-power
+moduli $q^e$ and weight product $\alpha + \tau < 1$; unrestricted $\MAJ$
+($A = m$), dense unrounded real-weight thresholds, and unbounded-fan-in
+$\MOD_6$ circuits remain open.
 \item \textbf{Role of self-limiting obstructions.} Theorems~\ref{thm:nof-obs}
 and~\ref{thm:contam-obs} obstruct two specific proof channels (unweighted
 signed-CRT BNS box-norm NOF transfer for $d \ge 3$ on sufficiently long
@@ -1910,17 +2140,20 @@ $\varepsilon_{\mathrm{cert}}$ above $O(\sqrt{m\lambda})$); they do not
 imply upper bounds on $g_{>T}$ or rule out alternative channels (such as
 $W$-weighted Cauchy--Schwarz or tighter prime-square cancellation bounds).
 \item \textbf{Informal AI-assisted preprint status and verification.}
-Proofs, exposition, and the bundled pure-Python zero-float verification
-script (\texttt{verify.py}, $134{,}626$ exact checks with zero
-\texttt{assert} statements and zero floating-point operations, replaying
-finite witnesses, symbolic CRT regressions, and degree-only circuit
-budgets separately from asymptotic/analytic steps) were developed with AI
+Proofs, exposition, and the bundled pure-Python exact-arithmetic
+verification script (\texttt{verify.py}, $134{,}654$ explicit checks using
+exact integers and \texttt{Fraction} arithmetic, zero \texttt{assert}
+statements, paired with a syntactic AST safeguard checking zero
+\texttt{ast.Assert}, \texttt{ast.Div}, and float/complex literals,
+replaying finite witnesses, symbolic CRT regressions, complete finite
+scattered/random-order instances, and degree-only circuit budgets
+separately from asymptotic/analytic steps) were developed with AI
 assistance. This manuscript is not Lean-formalized
 ($\texttt{formal\_coverage} = 0$) and has not undergone external human
 peer review.
 \end{enumerate}
 
-\begin{thebibliography}{18}
+\begin{thebibliography}{19}
 
 \bibitem{aks04}
 M.~Agrawal, N.~Kayal, and N.~Saxena,
@@ -1937,6 +2170,13 @@ J.~Alman and R.~Williams,
 \emph{Probabilistic polynomials and Hamming nearest neighbors},
 in \emph{Proc.\ 56th Annual IEEE Symposium on Foundations of Computer Science (FOCS)},
 2015, pp.~136--150, \href{https://arxiv.org/abs/1507.05106}{arXiv:1507.05106}.
+
+\bibitem{am88}
+N.~Alon and W.~Maass,
+\emph{Meanders and their applications in lower bounds arguments},
+J.\ Comput.\ Syst.\ Sci.\ \textbf{37} (1988), no.~2, 118--129
+(prelim.\ version \emph{Proc.\ 27th FOCS}, 1986, pp.~410--417),
+\href{https://doi.org/10.1016/0022-0000(88)90045-8}{DOI:10.1016/0022-0000(88)90045-8}.
 
 \bibitem{bns92}
 L.~Babai, N.~Nisan, and M.~Szegedy,
@@ -1956,7 +2196,7 @@ Quantyra Inc.\ preprint, December~12, 2026,
 
 \bibitem{hastad87}
 J.~T.~H\aa stad,
-\emph{Computational Limitations of Small-Depth Circuits},
+\emph{Computational Limitations for Small Depth Circuits},
 ACM Doctoral Dissertation Awards, MIT Press, Cambridge, MA, 1987.
 
 \bibitem{hl95}
