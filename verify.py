@@ -23,11 +23,11 @@ Honesty & scope note:
   - Imported asymptotic/analytic theorems (Shor factoring, AKS primality,
     Rosser-Schoenfeld explicit prime bounds, Hastad AC^0 parity,
     Kalyanasundaram-Schnitger / Razborov UDISJ, Natarajan / Haussler-Long
-    multiclass Sauer-Shelah, Alon-Maass meanders, Babai-Nisan-Szegedy
-    cylinder discrepancy, Viola Theorem 5 NOF PTF protocols,
-    Razborov-Smolensky, and Lucas's theorem) are separated from the finite
-    exact witnesses, symbolic regressions, and integer/rational budget
-    certificates checked below.
+    multiclass Sauer-Shelah, Babai-Nisan-Szegedy cylinder discrepancy,
+    Viola Theorem 5 NOF PTF protocols, Razborov-Smolensky, and Lucas's
+    theorem) are separated from the finite exact witnesses, symbolic
+    regressions, and integer/rational parameter-budget certificates
+    checked below.
 """
 
 import ast
@@ -219,27 +219,39 @@ def round_dyadic_nearest_even(frac_val, bits):
 # ============================================================================
 
 def verify_source_hygiene():
-    """Parse this file's AST to verify zero ast.Assert, zero ast.Div, and zero float/complex literals."""
+    """Parse this file's AST to verify zero ast.Assert, ast.Div, ast.Pow, and float/complex literals or calls."""
     with open(__file__, "r", encoding="utf-8") as fh:
         src = fh.read()
     tree = ast.parse(src)
     n_assert = 0
     n_div = 0
+    n_pow = 0
     n_nonexact = 0
+    n_nonexact_call = 0
     for node in ast.walk(tree):
         nt = type(node)
         if nt is ast.Assert:
             n_assert += 1
         elif nt is ast.Div:
             n_div += 1
+        elif nt is ast.Pow:
+            n_pow += 1
         elif nt is ast.Constant:
             vt = type(node.value)
             if vt is float or vt is complex:
                 n_nonexact += 1
+        elif nt is ast.Call:
+            if isinstance(node.func, ast.Name) and node.func.id in ("float", "complex"):
+                n_nonexact_call += 1
     check(n_assert == 0, "HYG_NO_ASSERT", f"found {n_assert} assert statements")
     check(n_div == 0, "HYG_NO_DIV", f"found {n_div} float-division operators")
+    check(n_pow == 0, "HYG_NO_POW", f"found {n_pow} power operators")
     check(n_nonexact == 0, "HYG_NO_FLOAT_CONST", f"found {n_nonexact} float/complex literals")
-    print("  [PASS] Part 0 (Syntactic AST safeguard): 0 ast.Assert, 0 ast.Div, 0 float/complex literals.")
+    check(n_nonexact_call == 0, "HYG_NO_FLOAT_CALL", f"found {n_nonexact_call} float/complex calls")
+    print(
+        "  [PASS] Part 0 (Syntactic AST safeguard): 0 ast.Assert, 0 ast.Div, 0 ast.Pow, "
+        "0 float/complex literals or calls."
+    )
 
 
 # ============================================================================
@@ -874,6 +886,81 @@ def verify_section4_circuits():
     check((768 * 2) // 8 + 384 == 576 and 576 <= 768, "S4_SYM_DEG_IND", "768*(2/8) + 384 = 576 <= 768")
     check(Fraction(1, 256) * Fraction(4, 3) == Fraction(1, 192) and Fraction(1, 192) < Fraction(1, 128), "S4_SYM_ERR", "single-chain error <= 1/192 < 1/128")
 
+    # End-to-end Lemma 4(3) integer-interpolated threshold combiner & telescoping evaluation test (N=16, gamma=1/8)
+    def solve_binom_int_poly(a_start, targets):
+        k_dim = len(targets)
+        aug = [
+            [Fraction(comb_exact(a_start + u, j), 1) for j in range(k_dim)] + [Fraction(targets[u], 1)]
+            for u in range(k_dim)
+        ]
+        for col in range(k_dim):
+            piv = None
+            for r_i in range(col, k_dim):
+                if aug[r_i][col] != 0:
+                    piv = r_i
+                    break
+            check(piv is not None, "S4_SYM_PIV", "binomial interpolation matrix invertible")
+            if piv != col:
+                aug[col], aug[piv] = aug[piv], aug[col]
+            pv = aug[col][col]
+            pv_inv = Fraction(pv.denominator, pv.numerator)
+            for c_i in range(col, k_dim + 1):
+                aug[col][c_i] = aug[col][c_i] * pv_inv
+            for r_i in range(k_dim):
+                if r_i != col and aug[r_i][col] != 0:
+                    fac = aug[r_i][col]
+                    for c_i in range(col, k_dim + 1):
+                        aug[r_i][c_i] = aug[r_i][c_i] - fac * aug[col][c_i]
+        coeffs = []
+        for r_i in range(k_dim):
+            val_f = aug[r_i][k_dim]
+            check(val_f.denominator == 1, "S4_SYM_INT_COEFF", "interpolating coefficients are exact integers")
+            coeffs.append(val_f.numerator)
+        return tuple(coeffs)
+
+    n_e2e = 16
+    gamma_e2e = Fraction(1, 8)
+    # Build C_{k/16} for every threshold k = 1..16 on I_{k/16}^{cl} = {m in [0,16] : 16(w-2*gamma) < m < 16(w+2*gamma)}
+    c_polys = {}
+    for k_th in range(1, n_e2e + 1):
+        w_th = Fraction(k_th, n_e2e)
+        iv = [m_w for m_w in range(n_e2e + 1) if n_e2e * (w_th - 2 * gamma_e2e) < m_w < n_e2e * (w_th + 2 * gamma_e2e)]
+        if iv:
+            targs = [1 if m_w >= k_th else 0 for m_w in iv]
+            c_polys[k_th] = solve_binom_int_poly(iv[0], targs)
+            check(len(c_polys[k_th]) - 1 < 4 * n_e2e * gamma_e2e, "S4_SYM_E2E_DEG", "deg(C_w) < 4*N*gamma")
+        else:
+            c_polys[k_th] = ()
+    # Verify threshold combiner L + (U - L)*C_w(X) and telescoping non-monotone symmetric g(|X|) over Z, F_2, F_3, F_5
+    g_sym_e2e = tuple(1 if w in (3, 4, 5, 11, 12) else 0 for w in range(n_e2e + 1))
+    e2e_good_pairs = 0
+    for w_act in range(n_e2e + 1):
+        p_act = Fraction(w_act, n_e2e)
+        for num_hat in range(n_e2e + 1):
+            p_hat = Fraction(num_hat, n_e2e)
+            if abs(p_hat - p_act) < gamma_e2e:
+                e2e_good_pairs += 1
+                # Evaluate telescoping Q_g over Z and over F_2, F_3, F_5
+                q_z = g_sym_e2e[0]
+                for k_th in range(1, n_e2e + 1):
+                    w_th = Fraction(k_th, n_e2e)
+                    l_bit = 1 if p_hat >= w_th + gamma_e2e else 0
+                    u_bit = 1 if p_hat >= w_th - gamma_e2e else 0
+                    c_val = sum(c_polys[k_th][j] * comb_exact(w_act, j) for j in range(len(c_polys[k_th])))
+                    p_comb = l_bit + (u_bit - l_bit) * c_val
+                    exp_th = 1 if w_act >= k_th else 0
+                    check(
+                        p_comb == exp_th
+                        and (p_comb % 2) == exp_th
+                        and (p_comb % 3) == exp_th
+                        and (p_comb % 5) == exp_th,
+                        "S4_SYM_E2E_TH",
+                        f"combiner exact at w={w_act}, p_hat={p_hat}, k={k_th}",
+                    )
+                    q_z += (g_sym_e2e[k_th] - g_sym_e2e[k_th - 1]) * p_comb
+                check(q_z == g_sym_e2e[w_act], "S4_SYM_E2E_TEL", f"telescoping Q_g exact at w={w_act}")
+    check(e2e_good_pairs == 49, "S4_SYM_E2E_CNT", "49 good-event (w, p_hat) pairs verified end-to-end")
+
     # 3. Lucas prime-power identity 1[q^e | w] == prod_{i=0}^{e-1} (1 - C(w, q^i)^(q-1)) mod q
     lucas_weights = 0
     for q_v in (2, 3, 5):
@@ -1108,68 +1195,69 @@ def verify_section5_obstructions():
     rows8 = tuple((1, w & 1, (w >> 1) & 1, (w >> 2) & 1) for w in range(8))
     for r0 in range(8):
         for r1 in range(r0 + 1, 8):
+            for c0 in range(4):
+                for c1 in range(c0 + 1, 4):
+                    d2 = rows8[r0][c0] * rows8[r1][c1] - rows8[r0][c1] * rows8[r1][c0]
+                    check(-2 <= d2 <= 2, "S5_MINORS_2X2", "all 2x2 cube minors in [-2, 2]")
+    for r0 in range(8):
+        for r1 in range(r0 + 1, 8):
+            for r2 in range(r1 + 1, 8):
+                for skip_c in range(4):
+                    m3 = tuple(tuple(rows8[r][c] for c in range(4) if c != skip_c) for r in (r0, r1, r2))
+                    d3 = det_int_small(m3)
+                    check(-2 <= d3 <= 2, "S5_MINORS_3X3", "all 3x3 cube minors in [-2, 2]")
+    for r0 in range(8):
+        for r1 in range(r0 + 1, 8):
             for r2 in range(r1 + 1, 8):
                 for r3 in range(r2 + 1, 8):
                     d4 = det_int_small((rows8[r0], rows8[r1], rows8[r2], rows8[r3]))
                     check(-2 <= d4 <= 2, "S5_MINORS_2", "all 4x4 cube minors in [-2, 2]")
-    # Exact affine ranks over Q (hence over every odd Q since all minors are in [-2, 2])
+    # Exact affine ranks over Q and minor-gcd certification in {1, 2} for every nonempty subset
+    # (directly certifying odd-modulus affine rank invariance for ranks 1, 2, 3, and 4)
     ranks = [0] * 256
     for mask in range(1, 256):
         sub = [rows8[w] for w in range(8) if (mask >> w) & 1]
         sz = len(sub)
         rk = 1
+        minor_g = 1
         if sz >= 4:
-            found = False
+            g4 = 0
             for r0 in range(sz):
                 for r1 in range(r0 + 1, sz):
                     for r2 in range(r1 + 1, sz):
                         for r3 in range(r2 + 1, sz):
-                            if det_int_small((sub[r0], sub[r1], sub[r2], sub[r3])) != 0:
-                                found = True
-                                break
-                        if found:
-                            break
-                    if found:
-                        break
-                if found:
-                    break
-            if found:
+                            d4 = det_int_small((sub[r0], sub[r1], sub[r2], sub[r3]))
+                            if d4 != 0:
+                                g4 = gcd(g4, abs(d4))
+            if g4 != 0:
                 rk = 4
+                minor_g = g4
         if rk < 4 and sz >= 3:
-            found = False
+            g3 = 0
             for r0 in range(sz):
                 for r1 in range(r0 + 1, sz):
                     for r2 in range(r1 + 1, sz):
                         for skip_c in range(4):
                             m3 = tuple(tuple(sub[r][c] for c in range(4) if c != skip_c) for r in (r0, r1, r2))
-                            if det_int_small(m3) != 0:
-                                found = True
-                                break
-                        if found:
-                            break
-                    if found:
-                        break
-                if found:
-                    break
-            if found:
+                            d3 = det_int_small(m3)
+                            if d3 != 0:
+                                g3 = gcd(g3, abs(d3))
+            if g3 != 0:
                 rk = 3
+                minor_g = g3
         if rk < 3 and sz >= 2:
-            found = False
+            g2 = 0
             for r0 in range(sz):
                 for r1 in range(r0 + 1, sz):
                     for c0 in range(4):
                         for c1 in range(c0 + 1, 4):
-                            if sub[r0][c0] * sub[r1][c1] - sub[r0][c1] * sub[r1][c0] != 0:
-                                found = True
-                                break
-                        if found:
-                            break
-                    if found:
-                        break
-                if found:
-                    break
-            if found:
+                            d2 = sub[r0][c0] * sub[r1][c1] - sub[r0][c1] * sub[r1][c0]
+                            if d2 != 0:
+                                g2 = gcd(g2, abs(d2))
+            if g2 != 0:
                 rk = 2
+                minor_g = g2
+        check(minor_g in (1, 2), "S5_RANK_MINOR_GCD", f"subset rank-{rk} minor gcd in {{1, 2}}")
         ranks[mask] = rk
 
     def mobius_subset_moments(q_mod):
