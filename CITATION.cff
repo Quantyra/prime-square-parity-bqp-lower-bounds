@@ -1,0 +1,24 @@
+cff-version: "1.2.0"
+message: "Please cite this informal preprint when using these results. Ordinary BPP versus BQP remains strictly open; not Lean-certified or peer-reviewed."
+title: "Unconditional Communication, Deterministic Scattered Streaming, Read-k Branching-Program, and Weighted Threshold-of-PTF Lower Bounds for Single-Integer Prime-Square Parity in BQP"
+authors:
+  - family-names: Fredriksen
+    given-names: Daniel
+    affiliation: Quantyra Inc.
+    orcid: "https://orcid.org/0009-0002-9123-7435"
+version: "1.0.0"
+license: CC-BY-4.0
+url: "https://github.com/Quantyra/prime-square-parity-bqp-lower-bounds"
+repository-code: "https://github.com/Quantyra/prime-square-parity-bqp-lower-bounds"
+date-released: "2026-12-17"
+
+preferred-citation:
+  type: unpublished
+  title: "Unconditional Communication, Deterministic Scattered Streaming, Read-k Branching-Program, and Weighted Threshold-of-PTF Lower Bounds for Single-Integer Prime-Square Parity in BQP"
+  authors:
+    - family-names: Fredriksen
+      given-names: Daniel
+      affiliation: Quantyra Inc.
+      orcid: "https://orcid.org/0009-0002-9123-7435"
+  year: 2026
+  notes: "Informal AI-assisted mathematical preprint with zero-float pure-Python executable checks; not Lean-formalized (formal_coverage = 0) or peer-reviewed; ordinary BPP versus BQP remains strictly open."
