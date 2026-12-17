@@ -25,7 +25,7 @@ Honesty & scope note:
     Rosser-Schoenfeld explicit prime bounds, Hastad AC^0 parity,
     Kalyanasundaram-Schnitger / Razborov UDISJ, Natarajan / Haussler-Long
     multiclass Sauer-Shelah, Babai-Nisan-Szegedy cylinder discrepancy,
-    Viola Theorem 5 NOF PTF protocols, Razborov-Smolensky, and Lucas's
+    Viola NOF PTF protocols, Razborov-Smolensky, and Lucas's
     theorem) are separated from the finite exact witnesses, symbolic
     regressions, and integer/rational parameter-budget certificates
     checked below.
@@ -318,22 +318,22 @@ def verify_section1_surrogates():
     # Truncated surrogate g_{>4, <=4} === 0 errs on all 6 ones of IP_2: 6/16 = 1/2 - 1/8
     check(Fraction(ip_hits, 16) == Fraction(1, 2) - Fraction(1, 8), "S1_IP24_SURR_ERR", "surrogate error on IP_2 = 6/16")
 
-    # 3. Algebraic CRT literal-parity regression (Proposition 1(4): l == 1 - H mod M, T=4, P={5,7} in (4,8])
-    #    Note: h_0=12, n=37 tests the algebraic CRT recipe with exhaustively verified zero tail (outside asymptotic h_0 >= 7n/8)
+    # 3. Algebraic CRT literal-parity regression (Proposition 1(4): l == 1 - H mod M_crt, T=4, P={5,7} in (4,8])
+    #    Note: h_par=12, n=37 tests the algebraic CRT recipe with exhaustively verified zero tail (outside asymptotic h_par >= 7n/8)
     p_sym = (5, 7)
     q_sym = (25, 49)
     m_sym = 25 * 49
     w0_sym = ceil_log2(m_sym) + 1
-    h0_sym = 12
-    n_sym = 1 + h0_sym + 2 * w0_sym
+    hpar_sym = 12
+    n_sym = 1 + hpar_sym + 2 * w0_sym
     big_h_sym = 1 << (n_sym - 1)
-    check(w0_sym == 12 and n_sym == 37 and m_sym < (1 << w0_sym), "S1_SYM_PARAMS", "w_0=12, n=37, M < 2^{w_0}")
-    # Solve u_i * 2^{h0 + i*w0} == -1 (mod q_i) and u_i == 0 (mod q_j, j != i)
+    check(w0_sym == 12 and n_sym == 37 and m_sym < (1 << w0_sym), "S1_SYM_PARAMS", "w_0=12, n=37, M_crt < 2^{w_0}")
+    # Solve u_i * 2^{h_par + i*w0} == -1 (mod q_i) and u_i == 0 (mod q_j, j != i)
     u_sym = []
     for idx in range(2):
         qi = q_sym[idx]
         qj = q_sym[1 - idx]
-        shift_i = h0_sym + idx * w0_sym
+        shift_i = hpar_sym + idx * w0_sym
         target_qi = (-pow(pow(2, shift_i, qi), -1, qi)) % qi
         t_i = (target_qi * pow(qj % qi, -1, qi)) % qi
         u_i = qj * t_i
@@ -346,15 +346,15 @@ def verify_section1_surrogates():
         )
         u_sym.append(u_i)
     check(tuple(u_sym) == (294, 300), "S1_SYM_COEFFS", "published CRT coefficients (294, 300)")
-    # Low offset congruence l == 1 - H (mod M), searching deterministically for first clean zero-tail l in [0, 2^{h0})
+    # Low offset congruence l == 1 - H (mod M_crt), searching deterministically for first clean zero-tail l in [0, 2^{h_par})
     l_res = (1 - big_h_sym) % m_sym
     clean_l = None
     l_cand = l_res
-    while l_cand < (1 << h0_sym):
+    while l_cand < (1 << hpar_sym):
         ok_all = True
         for x0 in (0, 1):
             for x1 in (0, 1):
-                nv = big_h_sym + l_cand + x0 * (u_sym[0] << h0_sym) + x1 * (u_sym[1] << (h0_sym + w0_sym))
+                nv = big_h_sym + l_cand + x0 * (u_sym[0] << hpar_sym) + x1 * (u_sym[1] << (hpar_sym + w0_sym))
                 sq_gt, _, _ = square_prime_divisors_gt(nv, t_win)
                 exp_sq = tuple(p_sym[idx] for idx, bit in ((0, x0), (1, x1)) if bit == 1)
                 if sq_gt != exp_sq:
@@ -366,12 +366,12 @@ def verify_section1_surrogates():
             clean_l = l_cand
             break
         l_cand += m_sym
-    check(clean_l is not None and 0 <= clean_l < (1 << h0_sym), "S1_SYM_CLEAN_L", "found clean symbolic l == 1 - H mod M")
+    check(clean_l is not None and 0 <= clean_l < (1 << hpar_sym), "S1_SYM_CLEAN_L", "found clean symbolic l == 1 - H mod M_crt")
     check(clean_l == 1190 and ((clean_l + big_h_sym - 1) % m_sym) == 0, "S1_SYM_OFFSET", "published clean CRT offset l=1190")
     sym_hits = 0
     for x0 in (0, 1):
         for x1 in (0, 1):
-            nv = big_h_sym + clean_l + x0 * (u_sym[0] << h0_sym) + x1 * (u_sym[1] << (h0_sym + w0_sym))
+            nv = big_h_sym + clean_l + x0 * (u_sym[0] << hpar_sym) + x1 * (u_sym[1] << (hpar_sym + w0_sym))
             check(nv.bit_length() == n_sym, "S1_SYM_NBITS", "symbolic N(x) in [H, 2H)")
             check((nv % 25) == (1 - x0) and (nv % 49) == (1 - x1), "S1_SYM_RES", "N(x) == 1 - x_i (mod p_i^2)")
             sq_gt, _, g_val = square_prime_divisors_gt(nv, t_win)
@@ -654,9 +654,9 @@ def verify_section2_universal_comm():
     owners_r2 = [0 if u in sa_r2 else 1 for u in sched_r2 if (u in sa_r2 or u in sb_r2)]
     alts_r2 = sum(1 for idx in range(1, len(owners_r2)) if owners_r2[idx] != owners_r2[idx - 1])
     check(
-        len(sa_r2) == 8 and len(sb_r2) == 8 and sa_r2.isdisjoint(sb_r2) and alts_r2 <= 15,
+        len(sa_r2) == 8 and len(sb_r2) == 8 and sa_r2.isdisjoint(sb_r2) and alts_r2 == 15,
         "S2_COR1_PART",
-        "best segment coloring gives disjoint |S_A|=|S_B|=8 with <= 15 alternations",
+        "best segment coloring gives disjoint |S_A|=|S_B|=8 with exact 15 <= 15 alternations",
     )
 
     # 8. Theorem 2 variable-low-block charging inequalities & finite 37-bit zero-tail GIP_{3,2} witness (T=4, p=5,7)

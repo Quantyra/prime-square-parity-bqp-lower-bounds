@@ -82,8 +82,9 @@ generalization to linear-sized private subsets paired with a
 self-contained segment-coloring separation immediately yields
 unconditional width $W_{\BP} \ge 2^{\Omega_r(n/(\lambda+1))}$
 ($2^{\Omega_r(n^{2/3})}$) for every fixed constant-$r$ oblivious
-read-$r$ branching program (even with randomized state transitions), and
-extends uniformly to slowly growing read counts such as
+read-$r$ branching program along a coin-independent read schedule (even
+with randomized state transitions), and extends uniformly to slowly
+growing read counts such as
 $r = \lfloor\log_2\log_2 n\rfloor$ at flagship $T$. For the fixed
 consecutive $d$-block partition, a variable-low-block tail lemma further
 gives multiparty number-on-the-forehead (NOF) communication
@@ -508,8 +509,9 @@ $(p_1,\dots,p_k)$ in $\mathcal{P}$ such that simultaneously
 \end{lemma}
 
 \begin{proof}
-By Rosser--Schoenfeld~\cite{rs62} (Corollary~1, valid for $x \ge 17$),
-$\pi(x) \in (x/\ln x,\, 1.25506\,x/\ln x)$. Since $T > 2^{\lambda-1}$ and
+By Rosser--Schoenfeld~\cite{rs62} (Corollary~1, eqs.~(3.5)--(3.6)),
+$\pi(x) > x/\ln x$ for all $x \ge 17$ and $\pi(x) < 1.25506\,x/\ln x$
+for all $x > 1$. Since $T > 2^{\lambda-1}$ and
 $\lambda \ge 128$,
 \[
 J = \pi(2T) - \pi(T) > \frac{T}{\ln T}\!\left(\frac{2\ln T}{\ln(2T)} - 1.25506\right)
@@ -682,12 +684,14 @@ $|x \cap y| \in \{0,1\}$,
 \le T^{-1} + O\bigl(2^{a - h_{\mathrm{pad}}} D^k + D^{3k}(2^{-a} + 2^{-n/2})\bigr) = o(1) \le \frac{1}{10}.
 \]
 Combining with the amplified $g_{>T}$-protocol solves $\UDISJ_{|I_*|}$
-with two-sided error $\le 1/5 \le 1/3$. By standard constant-factor
-majority amplification and coin fixing, any $1/3$-error public-coin
-randomized protocol for $\UDISJ_u$ yields a deterministic protocol with
-arbitrarily small constant distributional error on Razborov's hard
-distribution~\cite{razborov92} (building on
-Kalyanasundaram--Schnitger~\cite{ks92} for set intersection), forcing
+with two-sided error $\le 1/5 \le 1/3$. Because Razborov's hard
+distribution for disjointness~\cite{razborov92} is supported entirely on
+pairs with intersection size $|x \cap y| \in \{0,1\}$ (building on
+Kalyanasundaram--Schnitger~\cite{ks92} for set intersection), standard
+constant-factor majority amplification and coin fixing turn any
+$1/3$-error public-coin randomized protocol for promise $\UDISJ_u$ into a
+deterministic protocol with arbitrarily small constant distributional
+error on that distribution, forcing
 $R_{1/3}^{\mathrm{pub}}(\UDISJ_u) = \Omega(u)$ and hence
 $R_{1/3,\mathcal{B}}^{\mathrm{pub}}(g_{>T}) = \Omega(|I_*|) = \Omega(k) = \Omega(n/(\lambda+1))$.
 \end{proof}
@@ -816,8 +820,9 @@ $(2D^k)(2D^{|I_A|})(1)(2M_*) \le 8D^{3k} \le 8D^{3k_{\max}}$.
 Conditioning on $(X_A, X_B, X_{\mathrm{pub}})$ for $T < q \le 2^a$ and
 applying the $8D^{3k_{\max}}$ density bound for $q > 2^a$ keeps the
 unselected-prime error at most $1/10$ uniformly for all $n \ge n_0$
-(independently of $\alpha$), so Razborov's $\UDISJ$ lower bound with
-absolute constant yields
+(independently of $\alpha$), so the promise $\UDISJ$ randomized lower
+bound (via Razborov's $\{0,1\}$-intersection hard
+distribution~\cite{razborov92}, with absolute constant $c_0 > 0$) yields
 $R_{1/3,(S_A, S_B)}^{\mathrm{pub}}(g_{>T}) \ge c_0 k$.
 
 For~(2) and~(3), let $\mathcal{S}$ be the fixed oblivious read-$r$
@@ -987,7 +992,9 @@ deterministic zero-tail $\GIP_{d,k_*}$ subarray of~(2) at $d := \ell + 1$
 (with $\chi(x) := (-1)^{\GIP_{d,k_*}(x)}$ and $N(x)$ assembling the $d$
 disjoint blocks). Since $\E_x[\chi(x)(\theta_0 + \sum_{j=1}^S P_j(N(x)))] \ge 1/2$
 and $|\E_x[\chi(x)]| = (1 - 2^{1-d})^{k_*} < 1/2$ for large $k_*$, some
-gate $P_j$ satisfies $|\E_x[\chi(x) P_j(N(x))]| \ge 1/(4S)$. By Viola~\cite{viola15} (Theorem~5), every degree-$\ell$ $\PTF$ under any
+gate $P_j$ satisfies $|\E_x[\chi(x) P_j(N(x))]| \ge 1/(4S)$. By Viola's
+multiparty NOF communication protocol for polynomial threshold
+functions~\cite{viola15}, every degree-$\ell$ $\PTF$ on $n$ bits under any
 $(\ell+1)$-party partition admits a randomized $(\ell+1)$-party NOF
 protocol with pointwise error $\varepsilon$ and additive $\varepsilon$-cost
 $O(\ell \log \ell)(\ell \log n + \log(1/\varepsilon))$; applying this to
@@ -2332,8 +2339,8 @@ $\MAJ_7$ majority-balance regression ($64/128$).
 
 \begin{enumerate}\setlength{\itemsep}{2pt}
 \item \textbf{Ordinary $\BPP$ versus $\BQP$ remains strictly open.}
-Every unconditional lower bound in Proposition~\ref{prop:surrogate},
-Corollary~\ref{cor:obliv-read-r}, and
+Every unconditional lower bound in Propositions~\ref{prop:surrogate}
+and~\ref{prop:hybrid}, Corollary~\ref{cor:obliv-read-r}, and
 Theorems~\ref{thm:univ-comm}--\ref{thm:thr-ptf} applies to restricted
 classical models (bounded-period approximators, small-prime truncated
 surrogates, balanced two-party communication, arbitrary fixed-schedule
@@ -2346,8 +2353,9 @@ $\mathrm{P}/\mathrm{poly}$, $\TC^0$, $\AC^0[6]$, or $\BPP$.
 \item \textbf{Explicit boundaries on read-$k$, streaming, and circuit classes.}
 Corollary~\ref{cor:obliv-read-r}(2)--(3) proves unconditional width
 $W_{\BP} \ge 2^{\Omega_r(n/(\lambda+1))}$ ($2^{\Omega_r(n^{2/3})}$) for
-arbitrary fixed constant-$r$ oblivious read-$r$ branching programs (even
-with randomized state transitions) and extends uniformly to slowly growing
+arbitrary fixed constant-$r$ oblivious read-$r$ branching programs along
+a coin-independent read schedule (even with randomized state transitions)
+and extends uniformly to slowly growing
 read counts such as $r = \lfloor\log_2\log_2 n\rfloor$ at flagship $T$,
 while Theorem~\ref{thm:scatter}(3) achieves the sharper
 linear-exponent bound $W_{\BP} \ge 2^{\Omega_g(n/k_{\mathrm{read}})}$
