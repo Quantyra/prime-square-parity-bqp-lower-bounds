@@ -148,7 +148,7 @@ witnesses, symbolic projection regressions, parameter-budget certificates,
 a single-level Lemma~\ref{lem:circuit-tools}(3) combiner identity check at
 $N = 16, \gamma = 1/8$, and counterexamples are independently replayed in
 pure-Python exact integer/rational arithmetic (\texttt{verify.py},
-$136{,}672$ explicit checks across six parts, paired with a syntactic AST
+$136{,}673$ explicit checks across six parts, paired with a syntactic AST
 safeguard). This is an informal AI-assisted preprint, not Lean-formalized
 or peer-reviewed ($\texttt{formal\_coverage} = 0$); ordinary $\BPP$ versus
 $\BQP$ remains strictly open.
@@ -394,8 +394,9 @@ of square-freeness, Allender--Saks--Shparlinski~\cite{ass01} prove that
 $\MAJ$ is $\AC^0$-Turing reducible to binary primality, square-freeness,
 and $\mathrm{GCD}$ ($\TC^0 \subseteq \AC^0[\mathrm{Primes}]$,
 $\AC^0[\mathrm{Square\text{-}Free}]$, $\AC^0[\mathrm{GCD}]$, ruling out
-$\AC^0[p]$ for every prime $p$), and Viola~\cite{viola15} characterizes
-the communication complexity of binary addition. In contrast
+$\AC^0[p]$ for every prime $p$), and Viola~\cite{viola15} upper-bounds
+the number-on-the-forehead communication of addition and of degree-$\ell$
+polynomial threshold functions. In contrast
 to~\cite{bds00,ass01}, our constructions excise all primes up to a
 super-polynomially large threshold $T(n)$, replace small-modulus encodings
 with short carry-free modular-inverse blocks targeting a single large
@@ -509,9 +510,9 @@ $(p_1,\dots,p_k)$ in $\mathcal{P}$ such that simultaneously
 \end{lemma}
 
 \begin{proof}
-By Rosser--Schoenfeld~\cite{rs62} (Corollary~1, eqs.~(3.5)--(3.6)),
-$\pi(x) > x/\ln x$ for all $x \ge 17$ and $\pi(x) < 1.25506\,x/\ln x$
-for all $x > 1$. Since $T > 2^{\lambda-1}$ and
+By Rosser--Schoenfeld~\cite{rs62} (Corollary~1, giving
+$\pi(x) > x/\ln x$ for all $x \ge 17$, together with
+$\pi(x) < 1.25506\,x/\ln x$ for all $x > 1$), since $T > 2^{\lambda-1}$ and
 $\lambda \ge 128$,
 \[
 J = \pi(2T) - \pi(T) > \frac{T}{\ln T}\!\left(\frac{2\ln T}{\ln(2T)} - 1.25506\right)
@@ -851,9 +852,11 @@ $A(I) := \{u \in U_f : \sigma(u) \subseteq I\}$ and
 $B(I) := \{v \in U_f : \sigma(v) \subseteq J\}$ (automatically disjoint
 since $\sigma(u) \neq \varnothing$) yields
 $\E_I[|A(I)|\cdot |B(I)|] \ge \frac{1}{2}|U_f|^2 \cdot 4^{-f}$. Thus some
-deterministic $I \sqcup J = [b]$ gives disjoint $S_A := A(I)$ and
-$S_B := B(I)$ with
-$|S_A|, |S_B| \ge \frac{|U_f|}{2\cdot 4^f} \ge \frac{n}{4(r+1)4^r} = \alpha_r n$,
+deterministic coloring $I \sqcup J = [b]$ satisfies
+$|A(I)|\cdot |B(I)| \ge \frac{1}{2}|U_f|^2 \cdot 4^{-f}$; since
+$|A(I)|, |B(I)| \le |U_f|$ on every coloring, setting $S_A := A(I)$ and
+$S_B := B(I)$ yields disjoint private sets with
+$\min(|S_A|, |S_B|) \ge \frac{|U_f|}{2\cdot 4^f} \ge \frac{n}{4(r+1)4^r} = \alpha_r n$,
 and after ignoring public reads outside $S_A \cup S_B$, the schedule
 $\mathcal{S}$ has at most $b \le 4r^2$ alternating runs of $S_A$-reads
 and $S_B$-reads, hence at most $a \le 4r^2 - 1$ ownership changes.
@@ -996,8 +999,9 @@ gate $P_j$ satisfies $|\E_x[\chi(x) P_j(N(x))]| \ge 1/(4S)$. By Viola's
 multiparty NOF communication protocol for polynomial threshold
 functions~\cite{viola15}, every degree-$\ell$ $\PTF$ on $n$ bits under any
 $(\ell+1)$-party partition admits a randomized $(\ell+1)$-party NOF
-protocol with pointwise error $\varepsilon$ and additive $\varepsilon$-cost
-$O(\ell \log \ell)(\ell \log n + \log(1/\varepsilon))$; applying this to
+protocol with pointwise error $\varepsilon$ and communication cost
+$O((\ell + 1) \log(\ell + 1))(\ell \log n + \log(1/\varepsilon))$ for
+error $\varepsilon$; applying this to
 $P_j$ at $\varepsilon := 1/(16S)$ gives a protocol $Q$ of cost
 $c = O_\ell(\log n + \log(1/\varepsilon)) = O_\ell(\log n + \log S)$.
 Because $|Q - P_j| \le 2$, fixing the coins gives a deterministic $c$-bit
@@ -1787,7 +1791,7 @@ Then $\deg(Q_g) \le 768\sqrt{N_{\mathrm{sym}}}$, and on $\mathcal{G}$
 (probability $> 1 - 1/192 > 1 - 1/128$) we have $Q_g(X) = g(|X|)$
 identically.
 
-For~(4), by Lucas's theorem, $E_{q^i}(x) = \binom{w}{q^i} \bmod q$ equals
+For~(4), by Lucas's theorem~\cite{lucas78}, $E_{q^i}(x) = \binom{w}{q^i} \bmod q$ equals
 the $i$-th base-$q$ digit of $w$; by Fermat's little theorem over $\F_q$,
 $1 - E_{q^i}(x)^{q-1} = \mathbf{1}[E_{q^i}(x) \equiv 0 \pmod q]$, so the
 product over $0 \le i < e$ equals $1$ iff the lowest $e$ base-$q$ digits
@@ -2315,7 +2319,7 @@ For~(3), the $\MAJ_m$ weight saturation $A_{\mathrm{top}} = m$ is
 immediate. For $\MOD_6$ on $u = q^a$ variables ($q$ prime, $a \ge 1$),
 inclusion--exclusion on $\{0,1\}^u$ gives top multilinear coefficient
 $c_{q^a} = \sum_{0 \le j \le q^a,\, 6 \mid j} (-1)^{q^a - j}\binom{q^a}{j}$;
-by Lucas's theorem, $\binom{q^a}{j} \equiv 0 \pmod q$ for every
+by Lucas's theorem~\cite{lucas78}, $\binom{q^a}{j} \equiv 0 \pmod q$ for every
 $1 \le j \le q^a - 1$, and because $6$ does not divide the prime power
 $q^a$, only the $j = 0$ term survives modulo $q$, leaving
 $c_{q^a} \equiv (-1)^{q^a} \not\equiv 0 \pmod q$ and hence
@@ -2380,13 +2384,14 @@ out alternative channels (such as $W$-weighted Cauchy--Schwarz or tighter
 prime-square cancellation bounds).
 \item \textbf{Informal AI-assisted preprint status and verification.}
 Proofs, exposition, and the bundled pure-Python exact-arithmetic
-verification script (\texttt{verify.py}, $136{,}672$ explicit checks using
+verification script (\texttt{verify.py}, $136{,}673$ explicit checks using
 exact integers and \texttt{Fraction} arithmetic, zero \texttt{assert}
 statements, paired with a syntactic AST safeguard checking zero
-\texttt{ast.Assert}, \texttt{ast.Div}, \texttt{ast.Pow}, and float/complex
-literals or calls, strictly $3$-argument modular \texttt{pow()}, and an
-allowlisted stdlib import set; breakdown: Part~0 AST safeguard $7$, Part~1
-$75$, Part~2 $119{,}449$---of which $115{,}830$, or $84.8\%$ of the total,
+\texttt{ast.Assert}, \texttt{ast.Div}, \texttt{ast.Pow}, float/complex
+literals, and \texttt{float}/\texttt{complex}/\texttt{eval}/\texttt{exec}/\texttt{round}/string-\texttt{Fraction}
+calls, strictly $3$-argument modular \texttt{pow()}, and an allowlisted
+stdlib import set; breakdown: Part~0 AST safeguard $7$, Part~1 $75$,
+Part~2 $119{,}450$---of which $115{,}830$, or $84.8\%$ of the total,
 is the finite $T = 4$ box/orientation sweep outside $\lambda \ge 128$,
 alongside Corollary~\ref{cor:obliv-read-r}'s segment-coloring check and
 Theorem~\ref{thm:nof}'s charging inequalities and $37$-bit zero-tail
@@ -2400,7 +2405,7 @@ manuscript is not Lean-formalized ($\texttt{formal\_coverage} = 0$) and
 has not undergone external human peer review.
 \end{enumerate}
 
-\begin{thebibliography}{19}
+\begin{thebibliography}{20}
 
 \bibitem{aks04}
 M.~Agrawal, N.~Kayal, and N.~Saxena,
@@ -2463,6 +2468,11 @@ T.~Lee and A.~Shraibman,
 \emph{Lower bounds in communication complexity},
 Found.\ Trends Theor.\ Comput.\ Sci.\ \textbf{3} (2009), no.~4, 263--399,
 \href{https://doi.org/10.1561/0400000040}{DOI:10.1561/0400000040}.
+
+\bibitem{lucas78}
+\'E.~Lucas,
+\emph{Th\'eorie des fonctions num\'eriques simplement p\'eriodiques},
+Amer.\ J.\ Math.\ \textbf{1} (1878), 184--240, 289--321.
 
 \bibitem{natarajan89}
 B.~K.~Natarajan,

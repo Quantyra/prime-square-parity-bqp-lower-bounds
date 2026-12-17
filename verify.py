@@ -7,7 +7,8 @@
 Pure Python 3 standard library only (zero external packages).
 Exact integer and Fraction arithmetic throughout, paired with a syntactic
 AST safeguard (zero ast.Assert, zero ast.Div, zero ast.Pow, zero
-float/complex literals or calls, strictly 3-argument modular pow(), and
+float/complex literals, zero float/complex/eval/exec/round calls or
+string-argument Fraction() calls, strictly 3-argument modular pow(), and
 allowlisted stdlib imports; every verification guard uses check() raising
 RuntimeError so execution under -O can never disable checks).
 
@@ -248,11 +249,15 @@ def verify_source_hygiene():
         elif nt is ast.Call:
             fn = node.func
             if isinstance(fn, ast.Name):
-                if fn.id in ("float", "complex"):
+                if fn.id in ("float", "complex", "eval", "exec", "round"):
+                    n_nonexact_call += 1
+                elif fn.id == "Fraction" and any(
+                    isinstance(a, ast.Constant) and isinstance(a.value, str) for a in node.args
+                ):
                     n_nonexact_call += 1
                 elif fn.id == "pow" and (len(node.args) != 3 or len(node.keywords) != 0):
                     n_bad_pow += 1
-            elif isinstance(fn, ast.Attribute) and fn.attr in ("float", "complex", "pow"):
+            elif isinstance(fn, ast.Attribute) and fn.attr in ("float", "complex", "pow", "eval", "exec", "round"):
                 n_nonexact_call += 1
         elif nt is ast.Import:
             for alias in node.names:
@@ -269,12 +274,12 @@ def verify_source_hygiene():
     check(n_div == 0, "HYG_NO_DIV", f"found {n_div} float-division operators")
     check(n_pow == 0, "HYG_NO_POW", f"found {n_pow} power operators")
     check(n_nonexact == 0, "HYG_NO_FLOAT_CONST", f"found {n_nonexact} float/complex literals")
-    check(n_nonexact_call == 0, "HYG_NO_FLOAT_CALL", f"found {n_nonexact_call} float/complex calls")
+    check(n_nonexact_call == 0, "HYG_NO_FLOAT_CALL", f"found {n_nonexact_call} disallowed float/complex/eval/exec/round/str-Fraction calls")
     check(n_bad_pow == 0, "HYG_POW_3ARG", f"found {n_bad_pow} non-3-arg pow() calls")
     check(n_bad_import == 0, "HYG_IMPORT_ALLOWLIST", f"found {n_bad_import} disallowed imports")
     print(
         "  [PASS] Part 0 (Syntactic AST safeguard): 0 ast.Assert, 0 ast.Div, 0 ast.Pow, "
-        "0 float/complex literals/calls, strictly 3-arg pow(), allowlisted stdlib imports."
+        "0 float/complex/eval/exec/round/str-Fraction, strictly 3-arg pow(), allowlisted stdlib imports."
     )
 
 
@@ -597,6 +602,14 @@ def verify_section2_universal_comm():
             a_pad = c
             break
     check(a_pad == 573, "S2_APAD_573", "A_pad = 573 mod 1225")
+    check(
+        (10373 % 1225) == a_pad
+        and (12823 % 1225) == a_pad
+        and 10373 < (1 << 15)
+        and 12823 < (1 << 15),
+        "S2_LPAD_SEC",
+        "secondary L_pad witnesses 10373 and 12823 satisfy === 573 (mod 1225) and < 2^15",
+    )
     n1 = (1 << 31) + xa_00 + xb_11 + 573
     n2 = (1 << 31) + xa_01 + xb_11 + 573
     n3 = (1 << 31) + xa_11 + xb_11 + 10373
