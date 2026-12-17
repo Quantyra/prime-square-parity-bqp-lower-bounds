@@ -250,6 +250,7 @@ def verify_section1_surrogates():
     """Verify same-length small-modulus separation, 24-bit IP_2, 37-bit symbolic CRT parity, and 34-bit witness."""
     t_win = 4  # Standing prime window P = (4, 8] cap P = {5, 7}
     check(t_win < 5 <= 2 * t_win and t_win < 7 <= 2 * t_win, "S1_WINDOW_T4", "primes 5, 7 lie in (T, 2T] for T=4")
+    check(sieve_primes_window(t_win, 2 * t_win) == (5, 7), "S1_WINDOW_EXACT", "complete T=4 prime window is exactly (5, 7)")
 
     # 1. Same-length (7-bit) small-modulus congruence non-determination: 75 == 111 (mod 36)
     check((75).bit_length() == 7 and (111).bit_length() == 7, "S1_CONG36_LEN", "75 and 111 are both 7-bit in [64, 128)")
@@ -308,6 +309,7 @@ def verify_section1_surrogates():
             f"symbolic CRT coefficient u_{idx} verified",
         )
         u_sym.append(u_i)
+    check(tuple(u_sym) == (294, 300), "S1_SYM_COEFFS", "published CRT coefficients (294, 300)")
     # Low offset congruence l == 1 - H (mod M), searching deterministically for first clean zero-tail l in [0, 2^{h0})
     l_res = (1 - big_h_sym) % m_sym
     clean_l = None
@@ -329,6 +331,7 @@ def verify_section1_surrogates():
             break
         l_cand += m_sym
     check(clean_l is not None and 0 <= clean_l < (1 << h0_sym), "S1_SYM_CLEAN_L", "found clean symbolic l == 1 - H mod M")
+    check(clean_l == 1190 and ((clean_l + big_h_sym - 1) % m_sym) == 0, "S1_SYM_OFFSET", "published clean CRT offset l=1190")
     sym_hits = 0
     for x0 in (0, 1):
         for x1 in (0, 1):
@@ -921,14 +924,40 @@ def verify_section4_circuits():
                 check(lhs == rhs, "S4_SIGN_LIFT", "auxiliary signed 6-copy lift exact")
     check(ties == 2, "S4_SIGN_TIES", "exact 2 zero-score ties preserved")
 
-    # 5. Degree-only weighted THR o PTF o AC^0[q^e, fan-in <= f] budgets (Table 2: D_ell < m, conditional on
-    #    the contamination prerequisite M*(eta_proj + 1/(64*(m+1))) < 1/4)
+    # 5. Weighted THR o PTF o AC^0[q^e, fan-in <= f] budgets (Table 2: degree budgets D_ell < m together with
+    #    explicit compatible parameter constructions certifying the contamination prerequisite M*(eta_proj + 1/(64*(m+1))) < 1/4)
     def check_wp_degree_budget(h_bud, log2_s, ell_odd, exp_is_min, exp_bp, exp_pass, exp_slack):
         m_val = (1 << h_bud) - 1
         m_half = (m_val + 1) // 2
-        # Exact identity M / (64*(m+1)) = 1/128, and sufficiency of T >= 32*M with tail <= 1/T
+        # Compatible contamination-prerequisite instantiation:
+        # T = 32*M = 2^(h_bud+4), lam = h_bud+4, d_blk = 2*lam+2, n = 4*(m*d_blk + 1), h = 3*n/4
+        t_compat = 32 * m_half
+        lam_compat = ceil_log2(t_compat)
+        d_blk_compat = 2 * lam_compat + 2
+        n_compat = 4 * (m_val * d_blk_compat + 1)
+        h_compat = (3 * n_compat) // 4
+        m_recovered = (n_compat - 1 - h_compat) // d_blk_compat
+        check(
+            lam_compat == h_bud + 4
+            and (1 << lam_compat) == t_compat
+            and (n_compat & 3) == 0
+            and m_recovered == m_val
+            and (m_recovered & 1) == 1
+            and m_val < t_compat * t_compat,
+            "S4_WP_COMPAT_PARAMS",
+            "compatible (T, lam, d_blk, n, h) recovers exact odd block count m < T^2",
+        )
+        # Since H = 2^(n-1) with even n, sqrt(2H) = 2^(n/2) and D = 4*T^2 = 2^(2*lam+2), so
+        # 2*D*sqrt(2H)/2^h = 2^(2*lam + 3 + n/2 - h) <= 2^(-lam) = 1/T iff h - n/2 >= 3*lam + 3
+        check(
+            h_compat - (n_compat // 2) >= 3 * lam_compat + 3,
+            "S4_WP_TAIL_EXP",
+            "exact integer exponent certifies 2*D*sqrt(2H)/2^h <= 1/T",
+        )
+        # Exact identity M/(64*(m+1)) = 1/128 and total certified error M*(2/T + 1/(64*(m+1))) = 9/128 < 1/4
         check(Fraction(m_half, 64 * (m_val + 1)) == Fraction(1, 128), "S4_WP_CONTAM_ID", "M/(64*(m+1)) == 1/128")
-        check(Fraction(2, 32) + Fraction(1, 128) < Fraction(1, 4), "S4_WP_CONTAM_SUFF", "T >= 32*M gives M*(2/T + 1/(64(m+1))) < 1/4")
+        tot_cert_err = Fraction(2 * m_half, t_compat) + Fraction(m_half, 64 * (m_val + 1))
+        check(tot_cert_err == Fraction(9, 128) and tot_cert_err < Fraction(1, 4), "S4_WP_CONTAM_SUFF", "certified total error <= 9/128 < 1/4")
         b_val = 1 << (h_bud // 4)
         a_mid = b_val
         a_top = b_val
@@ -1007,7 +1036,7 @@ def verify_section4_circuits():
     )
     print(
         "  [PASS] Part 4 (Section 4): 120 inverse blocks, 101 telescoping MAJ bounds, Lemma 4(3) 768*sqrt(R) checks, "
-        "425 Lucas checks, degree-only h_bud=256 (0/3 FAIL) vs h_bud=1024 (3/3 PASS, 314b slack), hybrid & bias-rounding."
+        "425 Lucas checks, h_bud=256 (0/3 FAIL) vs h_bud=1024 (3/3 PASS, 314b slack) + compat contam (<=9/128), hybrid & bias-rounding."
     )
 
 
@@ -1256,6 +1285,25 @@ def verify_section5_obstructions():
                 acc += -term if ((u_qa - j_v) & 1) else term
             exp_res = (q_v - 1) if ((u_qa & 1) == 1) else 1
             check((acc % q_v) == exp_res and (acc % q_v) != 0, "S5_MOD6_LUCAS_QA", f"MOD_6 c_{u_qa} == (-1)^{u_qa} mod {q_v}")
+    # Negative control for uncoupled prime-power arity vs field characteristic: u = 7 (prime), q = 2 -> c_7 = -8 == 0 mod 2, exact deg 5
+    c_mod6_7_int = []
+    for deg_k in range(8):
+        acc = 0
+        for j_v in range(0, deg_k + 1, 6):
+            term = comb_exact(deg_k, j_v)
+            acc += -term if ((deg_k - j_v) & 1) else term
+        c_mod6_7_int.append(acc)
+    c_mod6_7_f2 = tuple(val % 2 for val in c_mod6_7_int)
+    check(
+        c_mod6_7_int[7] == -8 and c_mod6_7_f2 == (1, 1, 1, 1, 1, 1, 0, 0),
+        "S5_MOD6_U7_F2_COEFF",
+        "MOD_6 on u=7 over F_2 has c_7 = -8 == 0 (mod 2) and exact degree 5",
+    )
+    # Directly verify exact degree-5 polynomial sum_{k=0}^5 E_k(x) mod 2 matches 1[6 | |x|] on all 8 Hamming weights 0..7
+    for w_7 in range(8):
+        poly_val = sum(comb_exact(w_7, deg_k) for deg_k in range(6)) % 2
+        exp_m6 = 1 if (w_7 % 6) == 0 else 0
+        check(poly_val == exp_m6, "S5_MOD6_U7_F2_EVAL", f"degree-5 F_2 polynomial matches MOD_6^(7) at weight {w_7}")
     weak6 = tuple((3 * w + 4 * w * w) % 6 for w in range(7))
     check(weak6 == (0, 1, 4, 3, 4, 1, 0), "S5_WEAK6", "3w + 4w^2 mod 6 -> (0,1,4,3,4,1,0)")
     # Majority-balance regression on 7 bits
@@ -1269,7 +1317,7 @@ def verify_section5_obstructions():
     print(
         f"  [PASS] Part 5 (Section 5): 4,096 cubes (0), XOR (-2), box(9)==flow(9)==2,624, "
         f"M_3^CRT(V_{{5,7}})=81009/1024 > 1, short-block 1/256 < 1/128, 128/128 rational ratio+tail bounds, "
-        f"8 contam mults, MOD_6 (1,1,4) & Lucas q^a checks, MAJ_7 balance."
+        f"8 contam mults, MOD_6 (1,1,4), Lucas q^a & u=7/F_2 deg-5 control, MAJ_7 balance."
     )
 
 
