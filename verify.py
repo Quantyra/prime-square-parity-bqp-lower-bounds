@@ -6,9 +6,10 @@
 
 Pure Python 3 standard library only (zero external packages).
 Exact integer and Fraction arithmetic throughout, paired with a syntactic
-AST safeguard (zero ast.Assert, zero ast.Div, zero float/complex literals;
-every verification guard uses check() raising RuntimeError so execution
-under -O can never disable checks).
+AST safeguard (zero ast.Assert, zero ast.Div, zero ast.Pow, zero
+float/complex literals or calls, strictly 3-argument modular pow(), and
+allowlisted stdlib imports; every verification guard uses check() raising
+RuntimeError so execution under -O can never disable checks).
 
 Run with:
     python -O -u -B -W error verify.py
@@ -219,15 +220,19 @@ def round_dyadic_nearest_even(frac_val, bits):
 # ============================================================================
 
 def verify_source_hygiene():
-    """Parse this file's AST to verify zero ast.Assert, ast.Div, ast.Pow, and float/complex literals or calls."""
+    """Parse this file's AST to verify strict zero-float/zero-assert hygiene and import allowlist."""
     with open(__file__, "r", encoding="utf-8") as fh:
         src = fh.read()
     tree = ast.parse(src)
+    allowed_imports = {"ast", "sys", "time"}
+    allowed_from = {("fractions", "Fraction"), ("math", "gcd"), ("math", "isqrt")}
     n_assert = 0
     n_div = 0
     n_pow = 0
     n_nonexact = 0
     n_nonexact_call = 0
+    n_bad_pow = 0
+    n_bad_import = 0
     for node in ast.walk(tree):
         nt = type(node)
         if nt is ast.Assert:
@@ -241,16 +246,35 @@ def verify_source_hygiene():
             if vt is float or vt is complex:
                 n_nonexact += 1
         elif nt is ast.Call:
-            if isinstance(node.func, ast.Name) and node.func.id in ("float", "complex"):
+            fn = node.func
+            if isinstance(fn, ast.Name):
+                if fn.id in ("float", "complex"):
+                    n_nonexact_call += 1
+                elif fn.id == "pow" and (len(node.args) != 3 or len(node.keywords) != 0):
+                    n_bad_pow += 1
+            elif isinstance(fn, ast.Attribute) and fn.attr in ("float", "complex", "pow"):
                 n_nonexact_call += 1
+        elif nt is ast.Import:
+            for alias in node.names:
+                if alias.name not in allowed_imports or alias.asname is not None:
+                    n_bad_import += 1
+        elif nt is ast.ImportFrom:
+            if node.level != 0:
+                n_bad_import += 1
+            else:
+                for alias in node.names:
+                    if (node.module, alias.name) not in allowed_from or alias.asname is not None:
+                        n_bad_import += 1
     check(n_assert == 0, "HYG_NO_ASSERT", f"found {n_assert} assert statements")
     check(n_div == 0, "HYG_NO_DIV", f"found {n_div} float-division operators")
     check(n_pow == 0, "HYG_NO_POW", f"found {n_pow} power operators")
     check(n_nonexact == 0, "HYG_NO_FLOAT_CONST", f"found {n_nonexact} float/complex literals")
     check(n_nonexact_call == 0, "HYG_NO_FLOAT_CALL", f"found {n_nonexact_call} float/complex calls")
+    check(n_bad_pow == 0, "HYG_POW_3ARG", f"found {n_bad_pow} non-3-arg pow() calls")
+    check(n_bad_import == 0, "HYG_IMPORT_ALLOWLIST", f"found {n_bad_import} disallowed imports")
     print(
         "  [PASS] Part 0 (Syntactic AST safeguard): 0 ast.Assert, 0 ast.Div, 0 ast.Pow, "
-        "0 float/complex literals or calls."
+        "0 float/complex literals/calls, strictly 3-arg pow(), allowlisted stdlib imports."
     )
 
 
@@ -543,7 +567,7 @@ def verify_section2_universal_comm():
     check(parts == 6435 and tt_checks == 102960, "S2_PARTS_102960", "6,435 partitions, 102,960 checks, 0 failures")
     check((rev_25, rev_49, unoriented_fails) == (0, 51, 204), "S2_REV_51_204", "canonical lex: 51 reversals, 204 unoriented fails")
 
-    # 6. Five factored end-to-end UDISJ witnesses on canonical split Alice {15..22}, Bob {23..30}, T=4
+    # 6. Five factored finite UDISJ witnesses on canonical split Alice {15..22}, Bob {23..30}, T=4
     ba_can = boxes[0x00FF]
     bb_can = boxes[0xFF00]
     check(ba_can == (0, 3, 0, 18) and bb_can == (0, 1, 0, 2), "S2_CANON_BOXES", "canonical boxes (0,3,0,18) & (0,1,0,2)")
@@ -592,9 +616,86 @@ def verify_section2_universal_comm():
         "S2_FIVE_UDISJ",
         "all 5 factored UDISJ / double-intersection / two-sided-toggle witnesses exact",
     )
+
+    # 7. Corollary 1 brute-force 4f^2-segment coloring check on a 16-variable interleaved read-2 schedule (f=2, b=16)
+    sched_r2 = tuple(range(16)) + tuple((5 * i) % 16 for i in range(16))
+    sig_r2 = [0] * 16
+    for seg_idx in range(16):
+        for var_u in sched_r2[2 * seg_idx : 2 * seg_idx + 2]:
+            sig_r2[var_u] |= 1 << seg_idx
+    disj_pairs = sum(1 for u in range(16) for v in range(16) if (sig_r2[u] & sig_r2[v]) == 0)
+    check(disj_pairs == 208 and disj_pairs >= 128, "S2_COR1_DISJ", "disjoint-signature pairs 208 >= (1/2)*16^2")
+    tot_ab_prod = 0
+    best_prod = -1
+    best_mask = 0
+    for cmask in range(1 << 16):
+        comp_m = 0xFFFF ^ cmask
+        cnt_a = 0
+        cnt_b = 0
+        for u in range(16):
+            su = sig_r2[u]
+            if (su & comp_m) == 0:
+                cnt_a += 1
+            elif (su & cmask) == 0:
+                cnt_b += 1
+        pr_ab = cnt_a * cnt_b
+        tot_ab_prod += pr_ab
+        if pr_ab > best_prod:
+            best_prod = pr_ab
+            best_mask = cmask
+    check(
+        Fraction(tot_ab_prod, 1 << 16) == Fraction(13, 1) and Fraction(tot_ab_prod, 1 << 16) >= Fraction(8, 1),
+        "S2_COR1_EXP",
+        "exact brute-force E[|A||B|] = 13 >= (1/2)*16^2*4^-2 = 8",
+    )
+    best_comp = 0xFFFF ^ best_mask
+    sa_r2 = {u for u in range(16) if (sig_r2[u] & best_comp) == 0}
+    sb_r2 = {u for u in range(16) if (sig_r2[u] & best_mask) == 0}
+    owners_r2 = [0 if u in sa_r2 else 1 for u in sched_r2 if (u in sa_r2 or u in sb_r2)]
+    alts_r2 = sum(1 for idx in range(1, len(owners_r2)) if owners_r2[idx] != owners_r2[idx - 1])
+    check(
+        len(sa_r2) == 8 and len(sb_r2) == 8 and sa_r2.isdisjoint(sb_r2) and alts_r2 <= 15,
+        "S2_COR1_PART",
+        "best segment coloring gives disjoint |S_A|=|S_B|=8 with <= 15 alternations",
+    )
+
+    # 8. Theorem 2 variable-low-block charging inequalities & finite 37-bit zero-tail GIP_{3,2} witness (T=4, p=5,7)
+    for m_b in range(40, 61):
+        check(8 * (m_b // 4) >= m_b + 32, "S2_THM2_ACUT", f"a_cut/2 >= m_blk/16 + 2 at m_blk={m_b}")
+        for h_idx in range(2, 7):
+            check(
+                h_idx * (m_b + 32) <= 4 * (h_idx - 1) * m_b,
+                "S2_THM2_CHARGE",
+                f"h/(h-1)*(m/16+2) <= m/4 at m={m_b}, h={h_idx}",
+            )
+    for d_p in range(2, 9):
+        for m_mod in (1, 2, 5, 25, 1225):
+            check(2 * ipow(2 * m_mod, d_p) <= ipow(4 * m_mod, d_p), "S2_THM2_DENS", "2*(2M)^d <= (4M)^d")
+    gip_x1 = (0, 50, 1176, 1)
+    gip_x2 = (0, 1100, 931, 806)
+    gip_x3 = (871, 571, 332, 2482)
+    h37 = 1 << 36
+    gip_ones = 0
+    for xb in range(4):
+        for yb in range(4):
+            for zb in range(4):
+                nv = h37 + gip_x1[xb] + (gip_x2[yb] << 12) + (gip_x3[zb] << 24)
+                check(nv.bit_length() == 37, "S2_GIP32_LEN", "37-bit GIP_{3,2} integer")
+                sq_gt, _, gv = square_prime_divisors_gt(nv, 4)
+                exp_sq = []
+                if ((xb >> 1) & (yb >> 1) & (zb >> 1)) == 1:
+                    exp_sq.append(5)
+                if ((xb & 1) & (yb & 1) & (zb & 1)) == 1:
+                    exp_sq.append(7)
+                exp_gip = (((xb >> 1) & (yb >> 1) & (zb >> 1)) ^ ((xb & 1) & (yb & 1) & (zb & 1)))
+                check(sq_gt == tuple(exp_sq) and gv == exp_gip, "S2_GIP32_CELL", f"zero-tail GIP_{{3,2}} at ({xb},{yb},{zb})")
+                gip_ones += gv
+    check(gip_ones == 14, "S2_GIP32_ONES", "exact 14 ones in 64-cell GIP_{3,2} table")
+
     print(
         f"  [PASS] Part 2 (Section 2): RS & HL exact, {hg_checked} hypergeom, W=12(515/924) W=14(3,431/3,432) W=16(12,870/12,870), "
-        f"6,435 partitions (102,960/102,960 tt ok, 51 revs / 204 unoriented fails), 5/5 UDISJ witnesses."
+        f"6,435 partitions (102,960/102,960 tt ok, 51 revs / 204 unoriented fails), 5/5 UDISJ, Cor. 1 seg-color (E=13>=8, |A|=|B|=8), "
+        f"Thm. 2 charging & 37-bit GIP_{{3,2}} (64/64)."
     )
 
 
@@ -877,7 +978,7 @@ def verify_section4_circuits():
             mat = tuple(tuple(comb_exact(a_v + i, j) for j in range(k_v)) for i in range(k_v))
             check(det_int_small(mat) == 1, "S4_BINOM_DET1", f"det(C(a+i,j)) = 1 at a={a_v}, k={k_v}")
 
-    # Self-contained Lemma 4(3) 768*sqrt(R) symmetric-polynomial recursion constants
+    # Self-contained Lemma 4(3) 768*sqrt(N_sym) symmetric-polynomial recursion constants
     for n_rec in range(1, 64):
         check(n_rec * n_rec < 64 * n_rec, "S4_SYM_BASE", f"base case N < 8*sqrt(N) at N={n_rec}")
     for n_rec in range(64, 4097):
@@ -886,7 +987,7 @@ def verify_section4_circuits():
     check((768 * 2) // 8 + 384 == 576 and 576 <= 768, "S4_SYM_DEG_IND", "768*(2/8) + 384 = 576 <= 768")
     check(Fraction(1, 256) * Fraction(4, 3) == Fraction(1, 192) and Fraction(1, 192) < Fraction(1, 128), "S4_SYM_ERR", "single-chain error <= 1/192 < 1/128")
 
-    # End-to-end Lemma 4(3) integer-interpolated threshold combiner & telescoping evaluation test (N=16, gamma=1/8)
+    # Single-level Lemma 4(3) combiner identity check (N=16, gamma=1/8; exact integer interpolation & telescoping)
     def solve_binom_int_poly(a_start, targets):
         k_dim = len(targets)
         aug = [
@@ -918,48 +1019,40 @@ def verify_section4_circuits():
             coeffs.append(val_f.numerator)
         return tuple(coeffs)
 
-    n_e2e = 16
-    gamma_e2e = Fraction(1, 8)
-    # Build C_{k/16} for every threshold k = 1..16 on I_{k/16}^{cl} = {m in [0,16] : 16(w-2*gamma) < m < 16(w+2*gamma)}
+    n_comb = 16
+    gamma_comb = Fraction(1, 8)
+    # Build C_{k/16} for every threshold k = 1..16 on I_{k/16}^{cl} = {u in [0,16] : 16(w-2*gamma) < u < 16(w+2*gamma)}
     c_polys = {}
-    for k_th in range(1, n_e2e + 1):
-        w_th = Fraction(k_th, n_e2e)
-        iv = [m_w for m_w in range(n_e2e + 1) if n_e2e * (w_th - 2 * gamma_e2e) < m_w < n_e2e * (w_th + 2 * gamma_e2e)]
+    for k_th in range(1, n_comb + 1):
+        w_th = Fraction(k_th, n_comb)
+        iv = [m_w for m_w in range(n_comb + 1) if n_comb * (w_th - 2 * gamma_comb) < m_w < n_comb * (w_th + 2 * gamma_comb)]
         if iv:
             targs = [1 if m_w >= k_th else 0 for m_w in iv]
             c_polys[k_th] = solve_binom_int_poly(iv[0], targs)
-            check(len(c_polys[k_th]) - 1 < 4 * n_e2e * gamma_e2e, "S4_SYM_E2E_DEG", "deg(C_w) < 4*N*gamma")
+            check(len(c_polys[k_th]) - 1 < 4 * n_comb * gamma_comb, "S4_SYM_COMB_DEG", "deg(C_w) < 4*N*gamma")
         else:
             c_polys[k_th] = ()
-    # Verify threshold combiner L + (U - L)*C_w(X) and telescoping non-monotone symmetric g(|X|) over Z, F_2, F_3, F_5
-    g_sym_e2e = tuple(1 if w in (3, 4, 5, 11, 12) else 0 for w in range(n_e2e + 1))
-    e2e_good_pairs = 0
-    for w_act in range(n_e2e + 1):
-        p_act = Fraction(w_act, n_e2e)
-        for num_hat in range(n_e2e + 1):
-            p_hat = Fraction(num_hat, n_e2e)
-            if abs(p_hat - p_act) < gamma_e2e:
-                e2e_good_pairs += 1
-                # Evaluate telescoping Q_g over Z and over F_2, F_3, F_5
-                q_z = g_sym_e2e[0]
-                for k_th in range(1, n_e2e + 1):
-                    w_th = Fraction(k_th, n_e2e)
-                    l_bit = 1 if p_hat >= w_th + gamma_e2e else 0
-                    u_bit = 1 if p_hat >= w_th - gamma_e2e else 0
+    # Verify single-level combiner P_lo + (P_hi - P_lo)*C_w(X) and telescoping non-monotone symmetric g(|X|) over Z
+    g_sym_comb = tuple(1 if w in (3, 4, 5, 11, 12) else 0 for w in range(n_comb + 1))
+    comb_good_pairs = 0
+    for w_act in range(n_comb + 1):
+        p_act = Fraction(w_act, n_comb)
+        for num_hat in range(n_comb + 1):
+            p_hat = Fraction(num_hat, n_comb)
+            if abs(p_hat - p_act) < gamma_comb:
+                comb_good_pairs += 1
+                q_z = g_sym_comb[0]
+                for k_th in range(1, n_comb + 1):
+                    w_th = Fraction(k_th, n_comb)
+                    l_bit = 1 if p_hat >= w_th + gamma_comb else 0
+                    u_bit = 1 if p_hat >= w_th - gamma_comb else 0
                     c_val = sum(c_polys[k_th][j] * comb_exact(w_act, j) for j in range(len(c_polys[k_th])))
                     p_comb = l_bit + (u_bit - l_bit) * c_val
                     exp_th = 1 if w_act >= k_th else 0
-                    check(
-                        p_comb == exp_th
-                        and (p_comb % 2) == exp_th
-                        and (p_comb % 3) == exp_th
-                        and (p_comb % 5) == exp_th,
-                        "S4_SYM_E2E_TH",
-                        f"combiner exact at w={w_act}, p_hat={p_hat}, k={k_th}",
-                    )
-                    q_z += (g_sym_e2e[k_th] - g_sym_e2e[k_th - 1]) * p_comb
-                check(q_z == g_sym_e2e[w_act], "S4_SYM_E2E_TEL", f"telescoping Q_g exact at w={w_act}")
-    check(e2e_good_pairs == 49, "S4_SYM_E2E_CNT", "49 good-event (w, p_hat) pairs verified end-to-end")
+                    check(p_comb == exp_th, "S4_SYM_COMB_TH", f"single-level combiner exact at w={w_act}, p_hat={p_hat}, k={k_th}")
+                    q_z += (g_sym_comb[k_th] - g_sym_comb[k_th - 1]) * p_comb
+                check(q_z == g_sym_comb[w_act], "S4_SYM_COMB_TEL", f"telescoping Q_g exact at w={w_act}")
+    check(comb_good_pairs == 49, "S4_SYM_COMB_CNT", "49 good-event (w, p_hat) pairs verified for single-level combiner")
 
     # 3. Lucas prime-power identity 1[q^e | w] == prod_{i=0}^{e-1} (1 - C(w, q^i)^(q-1)) mod q
     lucas_weights = 0
@@ -1122,7 +1215,7 @@ def verify_section4_circuits():
         "201/100 x - 299/100 -> (2, -3) preserves original (False, False) truth table",
     )
     print(
-        "  [PASS] Part 4 (Section 4): 120 inverse blocks, 101 telescoping MAJ bounds, Lemma 4(3) 768*sqrt(R) checks, "
+        "  [PASS] Part 4 (Section 4): 120 inverse blocks, 101 telescoping MAJ bounds, Lemma 4(3) 768*sqrt(N_sym) & combiner checks, "
         "425 Lucas checks, h_bud=256 (0/3 FAIL) vs h_bud=1024 (3/3 PASS, 314b slack) + compat contam (<=9/128), hybrid & bias-rounding."
     )
 

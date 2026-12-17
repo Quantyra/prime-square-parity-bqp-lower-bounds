@@ -62,21 +62,21 @@ from $1^n$ in deterministic time polynomial in $n$, with
 $\lambda(n) := \lceil\log_2 T(n)\rceil$, $\log n = o(\lambda)$,
 $\lambda = o(n)$ (flagship $T(n) = 2^{\lceil n^{1/3}\rceil}$), and prove
 four unconditional lower-bound theorems alongside a general fixed-schedule
-oblivious read-$r$ branching-program corollary and two sharp self-limiting
+oblivious read-$r$ branching-program corollary and two self-limiting
 proof-channel obstructions. First, $g_{>T} \in \BQP$ via Shor factoring
-and AKS primality, while every small-prime truncated surrogate
-$g_{>T,\le S}$ ($S \le T$) vanishes identically by definition (empty
-$\mathrm{XOR}$); the substantive separation comes from zero-tail embedded
-$\PARITY_k$ cubes and $\IP_k$ tables (on which $g_{>T,\le S} \equiv 0$
-incurs exact errors $1/2$ and $1/2 - 2^{-(k+1)}$) together with
-bounded-period separation up to period $2^{n/2}$, contrasting directly
+and AKS primality; substantively, $g_{>T}$ admits zero-tail deterministic
+embedded $\PARITY_k$ cubes and $\IP_k$ tables as well as bounded-period
+separation up to period $2^{n/2}$, while every small-prime truncated
+surrogate $g_{>T,\le S}$ ($S \le T$) vanishes identically by definition
+(an empty $\mathrm{XOR}$, incurring exact errors $1/2$ and
+$1/2 - 2^{-(k+1)}$ on those embedded subcubes), contrasting directly
 with multi-argument residue languages such as
 $L_{H_4}(N,y)$~\cite{fredriksen26}. Second, via without-replacement
 Chinese Remainder Theorem (CRT) collision entropy, heavy fibers,
 sequential Haussler--Long binary shattering, odd-modulus label
 orientation, and a reduction from Unique Set Disjointness ($\UDISJ$), we
-prove universal balanced two-party communication
-$\min_{\mathcal{B}\text{ balanced}} R_{1/3,\mathcal{B}}(g_{>T})
+prove universal balanced public-coin two-party communication
+$\min_{\mathcal{B}\text{ balanced}} R_{1/3,\mathcal{B}}^{\mathrm{pub}}(g_{>T})
 = \Omega(n/(\lambda+1))$ ($\Omega(n^{2/3})$ at flagship $T$); a uniform
 generalization to linear-sized private subsets paired with a
 self-contained segment-coloring separation immediately yields
@@ -90,11 +90,12 @@ gives multiparty number-on-the-forehead (NOF) communication
 $R_{1/3}^{\mathrm{NOF},d}(g_{>T}) = \Omega_d(n/\lambda)$
 ($\Omega_d(n^{2/3})$) and exact zero-tail $\GIP_{d,k_*}$ subarrays.
 Third, using exact signed-CRT planting $(W,V)$ directly on original
-$g_{>T}$ (with planting modulus bound $R_{\mathrm{pl}} := (4T^2)^k$ and
-$B := \lceil\log_2 R_{\mathrm{pl}}\rceil$) and backward predecessor
+$g_{>T}$ (with planting modulus bound $R := (4T^2)^k$ and
+$B := \lceil\log_2 R\rceil$) and backward predecessor
 charging ($|\cos(\pi 2^j\delta)| \le 1 - 4^{-g}$), we prove the
 deterministic bounded-gap scattered Gram bound
-$\|G_I\|_\op \le K_g = 1 + w E_B + 2^{-B}$ (with non-asymptotic
+$\|G_I\|_\op \le K_g = 1 + w E_B + 2^{-B}$ (with window count
+$w := 384\,g\,4^g$ and non-asymptotic exceptional-prefix bound
 $E_B < 2\cdot 2^{5B/64} < 2^{B/8}$ for $B \ge 22$ via
 $257^{256} < 4\cdot 256^{256}$), yielding finite checkpoint lower bounds
 and---at the linear-window planting $B = \Theta_g(n)$---multipass space
@@ -109,21 +110,22 @@ segment-argument regime, coin-dependent schedules, and adaptive read-$2$
 branching programs remain open), alongside worst-case-over-input
 random-order streaming $S = \Omega(n/t)$ (reused uniform permutation) and
 $S = \Omega(n/(t 2^t))$ (fresh independent permutations for
-$2^t(\lambda + t) = o(n)$), plus an exact periodic Gram-growth
+$2^t(\lambda + t) = o(n)$), plus a sharp periodic Gram-growth
 counterexample ($8925/128$ at $a=8, q=255$) for the complete modular
 character family. Fourth, combining carry-free modular-inverse block
 projections onto $m = \Theta(n/\lambda)$ odd-width blocks (with
-$h_0 := (m-1)/2$), a self-contained explicit-constant symmetric
-probabilistic polynomial construction on $R$ Boolean inputs (degree
-$\le 768\sqrt{R}$, error $< 1/128$), Lucas prime-power gates, and a
-multiplicative weight-product lift, we prove stretched-exponential size
-lower bounds $S > 2^{m^\beta}$ ($\beta < \frac{1-\alpha-\tau}{2d_0}$)
-directly on original $g_{>T}$ against
-$\THR_{A_{\mathrm{top}}} \circ \PTF_{k_0, A_{\mathrm{mid}}} \circ
+$h_0 := (m-1)/2$, $M_{\mathrm{maj}} := (m+1)/2$), a self-contained
+explicit-constant symmetric probabilistic polynomial construction on
+$N_{\mathrm{sym}}$ Boolean inputs (degree $\le 768\sqrt{N_{\mathrm{sym}}}$,
+error $< 1/128$), Lucas
+prime-power gates, and a multiplicative weight-product lift, we prove
+stretched-exponential size lower bounds $S > 2^{m^\beta}$
+($\beta < \frac{1-\alpha-\tau}{2d_0}$) directly on original $g_{>T}$
+against $\THR_{A_{\mathrm{top}}} \circ \PTF_{k_0, A_{\mathrm{mid}}} \circ
 \AC^0[q^e, \text{fan-in}\le f]$ whenever $A_{\mathrm{mid}} \le m^\alpha$,
 $A_{\mathrm{top}} \le m^\tau$, and $\alpha + \tau < 1$, together with
 rational, bias-accounted margin-rounded real, and bounded-budget
-integer-core plus small-tail extensions. Fifth, we prove two sharp
+integer-core plus small-tail extensions. Fifth, we prove two
 self-limiting obstructions: (i) the signed-CRT NOF diagonal-resonance
 obstruction $\mathcal{M}_d^{\mathrm{CRT}}(V) \ge (2^{-(2^d+1)} T^{2^d-2d-1})^k$
 for all $d \ge 3$ and $T^2 \ge 2^{d+1}$ (exponents $1, 7, 21$;
@@ -134,19 +136,21 @@ and $A \ge 4\cdot 2^d B$ within $dA \le n-1$) and a short-block control
 ($1/256 < 1/128$); and (ii) the exact-degree contamination-envelope
 ceiling $\binom{m}{h_0-d}/\binom{m}{h_0} \le (\frac{m}{m+1})^{d(d+1)} \le
 \exp(-d(d+1)/(m+1))$ and full binomial tail bound showing that the
-inherited certificate envelope $\varepsilon_{\mathrm{cert}} := M\eta_{\mathrm{proj}}$
+inherited certificate envelope
+$\varepsilon_{\mathrm{cert}} := M_{\mathrm{maj}}\eta_{\mathrm{proj}}$
 limits the degree lower bound certifiable by this dimension argument to
 $O(\sqrt{m\lambda}) = O(\sqrt{n})$ (distinct from actual error and true
-exact degree), alongside sharp $\MAJ$ and matched prime-power $\MOD_6$
-exact-degree boundaries (for every prime $q$, exact degree over $\F_q$
-equals the arity along $u = q^a$, $a \ge 1$). Finite witnesses, symbolic
-projection regressions, parameter-budget certificates, an end-to-end
-symmetric-polynomial combiner test, and counterexamples are independently
-replayed in pure-Python exact integer/rational arithmetic
-(\texttt{verify.py}, $136{,}377$ explicit checks across six parts, paired
-with a syntactic AST safeguard). This is an informal AI-assisted preprint,
-not Lean-formalized or peer-reviewed ($\texttt{formal\_coverage} = 0$);
-ordinary $\BPP$ versus $\BQP$ remains strictly open.
+exact degree), alongside explicit $\MAJ$ and matched prime-power $\MOD_6$
+exact-degree boundaries of the technique (for every prime $q$, exact
+degree over $\F_q$ equals the arity along $u = q^a$, $a \ge 1$). Finite
+witnesses, symbolic projection regressions, parameter-budget certificates,
+a single-level Lemma~\ref{lem:circuit-tools}(3) combiner identity check at
+$N = 16, \gamma = 1/8$, and counterexamples are independently replayed in
+pure-Python exact integer/rational arithmetic (\texttt{verify.py},
+$136{,}672$ explicit checks across six parts, paired with a syntactic AST
+safeguard). This is an informal AI-assisted preprint, not Lean-formalized
+or peer-reviewed ($\texttt{formal\_coverage} = 0$); ordinary $\BPP$ versus
+$\BQP$ remains strictly open.
 \end{abstract}
 
 \section{Introduction, Single-Integer Prime-Square Parity, and Surrogate Immunity}
@@ -294,7 +298,7 @@ every $P$-periodic predictor with $P \le 2^{n/2}$.
 
 For~(4), select $k$ distinct primes $p_0,\dots,p_{k-1} \in \mathcal{P}$
 (with $p_i \ge 5$, so $p_i^2 \ge 25$) and put
-$M := \prod_{i=0}^{k-1} p_i^2 \le D^k$.
+$M_{\mathrm{crt}} := \prod_{i=0}^{k-1} p_i^2 \le D^k$.
 For $\IP_k$, split $N = A \cdot 2^{\lfloor n/2\rfloor} + B$ with
 $A \in [2^{\lceil n/2\rceil-1}, 2^{\lceil n/2\rceil})$ and
 $B \in [0, 2^{\lfloor n/2\rfloor})$. For each $x \in \{0,1\}^k$, sample
@@ -306,40 +310,42 @@ $2^{\lfloor n/2\rfloor} A_x + B_y \equiv x_i + y_i - 2 \pmod{p_i^2}$,
 which equals $0 \pmod{p_i^2}$ if and only if $x_i = y_i = 1$.
 For any fixed $(x,y)$, split unselected primes $q > T$
 ($q \notin \{p_0,\dots,p_{k-1}\}$) at $2^{n/4}$: primes $T < q \le 2^{n/4}$
-satisfy $\gcd(q^2, M) = 1$ and are randomized by $B_y$ alone with
-probability $\le q^{-2} + O(M 2^{-n/2})$ each (summing to
-$O(T^{-1} + M 2^{-n/4})$), while primes $2^{n/4} < q \le \sqrt{2H}$
+satisfy $\gcd(q^2, M_{\mathrm{crt}}) = 1$ and are randomized by $B_y$ alone with
+probability $\le q^{-2} + O(M_{\mathrm{crt}} 2^{-n/2})$ each (summing to
+$O(T^{-1} + M_{\mathrm{crt}} 2^{-n/4})$), while primes $2^{n/4} < q \le \sqrt{2H}$
 occur on uniform $[H, 2H)$ with total probability $O(2^{-n/4})$, which
-multiplied by the joint $(A_x, B_y)$ density $O(M^2)$ contributes
-$O(M^2 2^{-n/4})$. Thus each $(A_x, B_y)$ pair has unselected prime-square
-probability at most $\eta_n^{\mathrm{IP}} = O(T^{-1} + M^2 2^{-n/4})$.
+multiplied by the joint $(A_x, B_y)$ density $O(M_{\mathrm{crt}}^2)$ contributes
+$O(M_{\mathrm{crt}}^2 2^{-n/4})$. Thus each $(A_x, B_y)$ pair has unselected prime-square
+probability at most $\eta_n^{\mathrm{IP}} = O(T^{-1} + M_{\mathrm{crt}}^2 2^{-n/4})$.
 Taking $k = \lfloor c\min(\lambda, n/\lambda)\rfloor$ makes
 $2^{2k}\eta_n^{\mathrm{IP}} < 1$, so some realization has zero unselected
 prime squares on all $2^{2k}$ entries, yielding exact
 $g_{>T}(A_x 2^{\lfloor n/2\rfloor}+B_y) = \bigoplus_{i=0}^{k-1} x_i y_i = \IP_k(x,y)$.
 For literal $\PARITY_k$, assign $k$ disjoint bit-blocks of width
-$w_0 := \lceil\log_2 M\rceil + 1$ above a random low offset
-$l \in [0, 2^{h_0})$ with $h_0 := n - 1 - k w_0 \ge 7n/8$. In block $i$
-($0 \le i < k$), set integer coefficient $u_i \in [0, M)$ by CRT to
-$u_i \cdot 2^{h_0 + i w_0} \equiv -1 \pmod{p_i^2}$ and
+$w_0 := \lceil\log_2 M_{\mathrm{crt}}\rceil + 1$ above a random low offset
+$l \in [0, 2^{h_{\mathrm{par}}})$ with
+$h_{\mathrm{par}} := n - 1 - k w_0 \ge 7n/8$. In block $i$
+($0 \le i < k$), set integer coefficient $u_i \in [0, M_{\mathrm{crt}})$ by CRT to
+$u_i \cdot 2^{h_{\mathrm{par}} + i w_0} \equiv -1 \pmod{p_i^2}$ and
 $u_i \equiv 0 \pmod{p_j^2}$ ($j \neq i$), and sample $l$ uniformly from
-$\{l \in [0, 2^{h_0}) : l \equiv 1 - H \pmod M\}$ (equivalently
-$H + l \equiv 1 \pmod{p_i^2}$ for all $0 \le i < k$). Since
-$0 \le u_i < M < 2^{w_0}$ and $l < 2^{h_0}$, the integer
+$\{l \in [0, 2^{h_{\mathrm{par}}}) : l \equiv 1 - H \pmod{M_{\mathrm{crt}}}\}$
+(equivalently $H + l \equiv 1 \pmod{p_i^2}$ for all $0 \le i < k$). Since
+$0 \le u_i < M_{\mathrm{crt}} < 2^{w_0}$ and $l < 2^{h_{\mathrm{par}}}$, the integer
 \[
-N(x) := H + l + \sum_{i=0}^{k-1} x_i u_i 2^{h_0 + i w_0} \in [H, 2H)
+N(x) := H + l + \sum_{i=0}^{k-1} x_i u_i 2^{h_{\mathrm{par}} + i w_0} \in [H, 2H)
 \]
 is carry-free across blocks and satisfies
 $N(x) \equiv H + (1 - H) - x_i = 1 - x_i \pmod{p_i^2}$, so
 $p_i^2 \mid N(x)$ if and only if $x_i = 1$ for every $0 \le i < k$.
 For every fixed $x \in \{0,1\}^k$ and every unselected prime
-$T < q \le \sqrt{2H}$ ($q \notin \{p_0,\dots,p_{k-1}\}$), $\gcd(q^2, M) = 1$,
-so $l$ hits $q^2 \mid N(x)$ with probability at most $q^{-2} + 2M 2^{-h_0}$;
+$T < q \le \sqrt{2H}$ ($q \notin \{p_0,\dots,p_{k-1}\}$),
+$\gcd(q^2, M_{\mathrm{crt}}) = 1$, so $l$ hits $q^2 \mid N(x)$ with
+probability at most $q^{-2} + 2M_{\mathrm{crt}} 2^{-h_{\mathrm{par}}}$;
 summing over $T < q \le \sqrt{2H}$ gives total contamination
-$\eta_n^{\mathrm{par}} \le T^{-1} + 2M\sqrt{2H}/2^{h_0} = O(T^{-1} + 2^{-n/4})$
+$\eta_n^{\mathrm{par}} \le T^{-1} + 2M_{\mathrm{crt}}\sqrt{2H}/2^{h_{\mathrm{par}}} = O(T^{-1} + 2^{-n/4})$
 (since $k = \lfloor c\min(\lambda, \sqrt{n/\lambda})\rfloor$ keeps
-$k w_0 + \log_2 M = O(k^2 \lambda) \le n/8$, hence $h_0 \ge 7n/8$ and
-$\log_2 M \le n/16$). Thus $2^k \eta_n^{\mathrm{par}} < 1$, giving a
+$k w_0 + \log_2 M_{\mathrm{crt}} = O(k^2 \lambda) \le n/8$, hence
+$h_{\mathrm{par}} \ge 7n/8$ and $\log_2 M_{\mathrm{crt}} \le n/16$). Thus $2^k \eta_n^{\mathrm{par}} < 1$, giving a
 deterministic literal projection $\pi(x) = N(x)$ with zero unselected
 prime squares and $g_{>T}(\pi(x)) = \PARITY_k(x)$ everywhere.
 Monomial orthogonality on $\{\pm 1\}^k$ forces $\deg_\pm(g_{>T}) \ge k$,
@@ -363,9 +369,10 @@ $B = (1222, 47, 1173, 1223)$ (indexing $x = 2x_1 + x_2$, $y = 2y_1 + y_2$)
 realizes exact zero-tail $\IP_2$ on all $16$ entries for $g_{>4}$, giving
 surrogate error $6/16 = 1/2 - 1/8$. The algebraic CRT construction of
 part~(4) is regressed directly for $T = 4, p_0 = 5, p_1 = 7 \in (4, 8]$
-($M = 1225, w_0 = 12, h_0 = 12, n = 37, H = 2^{36}$, testing the algebraic
-CRT recipe with exhaustively verified zero tail outside the asymptotic
-$h_0 \ge 7n/8$ padding regime), constructing and pinning the published
+($M_{\mathrm{crt}} = 1225, w_0 = 12, h_{\mathrm{par}} = 12, n = 37, H = 2^{36}$,
+testing the algebraic CRT recipe with exhaustively verified zero tail
+outside the asymptotic $h_{\mathrm{par}} \ge 7n/8$ padding regime),
+constructing and pinning the published
 constants $u_0 = 294$, $u_1 = 300$, and clean offset
 $l = 1190 \equiv 1 - 2^{36} \pmod{1225}$ and verifying
 $N(x_0,x_1) \equiv 1 - x_i \pmod{p_i^2}$ with zero unselected prime
@@ -422,7 +429,7 @@ self-limiting obstructions.
 Result & Target model / proof channel on $g_{>T}(N)$ & Bound / obstruction (flagship $T = 2^{\lceil n^{1/3}\rceil}$) \\
 \midrule
 Thm.~\ref{thm:univ-comm} & Universal balanced 2-party comm.\ $\mathcal{B}$ &
-  $\min_{\mathcal{B}} R_{1/3,\mathcal{B}}(g_{>T}) = \Omega(n/(\lambda+1))$ ($\Omega(n^{2/3})$) \\
+  $\min_{\mathcal{B}} R_{1/3,\mathcal{B}}^{\mathrm{pub}}(g_{>T}) = \Omega(n/(\lambda+1))$ ($\Omega(n^{2/3})$) \\
 Cor.~\ref{cor:obliv-read-r} & Fixed-sched.\ oblivious read-$r$ BP (const.\ $r$) &
   $W_{\BP} \ge 2^{\Omega_r(n/(\lambda+1))}$ ($2^{\Omega_r(n^{2/3})}$) \\
 Thm.~\ref{thm:nof} & Fixed-block $d$-party NOF / $\SYM\circ\AND_{d-1}$ &
@@ -452,17 +459,20 @@ without assuming bit contiguity or CRT near-uniformity, and then extend
 to $d$-party NOF communication via a variable-low-block tail lemma.
 
 \begin{theorem}[Universal balanced two-party communication of $g_{>T}$]\label{thm:univ-comm}
-Suppose $\lambda \ge 128$, $\lambda \ge 10\log_2 n$, and
-$k := \lfloor n / (128(\lambda+1))\rfloor \ge 64$ (which holds for all
-sufficiently large $n$ whenever $\log n = o(\lambda)$ and $\lambda = o(n)$).
-Then over all balanced bipartitions $\mathcal{B} = (U_A, U_B)$ of the $n$
-bit positions ($\lfloor n/2\rfloor \le |U_A|, |U_B| \le \lceil n/2\rceil$),
+Let $T(n)$ lie in the standing regime $\log n = o(\lambda)$, $\lambda = o(n)$.
+There exists a threshold $n_0(T)$ such that for all $n \ge n_0(T)$ (in
+particular satisfying $\lambda \ge 128$, $\lambda \ge 10\log_2 n$, and
+$k := \lfloor n / (128(\lambda+1))\rfloor \ge 64$), over all balanced
+bipartitions $\mathcal{B} = (U_A, U_B)$ of the $n$ bit positions
+($\lfloor n/2\rfloor \le |U_A|, |U_B| \le \lceil n/2\rceil$), the
+public-coin randomized two-party communication complexity (and hence also
+the private-coin complexity) satisfies
 \begin{equation}\label{eq:univ-comm}
-\min_{\mathcal{B}\text{ balanced}} R_{1/3,\mathcal{B}}(g_{>T})
+\min_{\mathcal{B}\text{ balanced}} R_{1/3,\mathcal{B}}^{\mathrm{pub}}(g_{>T})
 = \Omega\!\left(\frac{n}{\lambda + 1}\right).
 \end{equation}
 At the flagship threshold $T(n) = 2^{\lceil n^{1/3}\rceil}$,
-$\min_{\mathcal{B}\text{ balanced}} R_{1/3,\mathcal{B}}(g_{>T}) = \Omega(n^{2/3})$.
+$\min_{\mathcal{B}\text{ balanced}} R_{1/3,\mathcal{B}}^{\mathrm{pub}}(g_{>T}) = \Omega(n^{2/3})$.
 \end{theorem}
 
 The proof proceeds through two preliminary lemmas (without-replacement
@@ -470,12 +480,15 @@ CRT collision entropy and sequential Haussler--Long heavy-fiber shattering)
 followed by odd-modulus label orientation and a two-sided reduction from
 Unique Set Disjointness ($\UDISJ$). Fix any balanced partition
 $(U_A, U_B)$ of $\{0,\dots,n-1\}$, fix the top bit $x_{n-1} = 1$ (so
-$N \ge H = 2^{n-1}$), set $h := \lfloor n/3\rfloor$ and
-$a := \lfloor h/2\rfloor$, reserve the low $h$ positions
-$L_{\mathrm{pos}} := \{0,\dots,h-1\}$ as public CRT padding, and put
-$S_r := U_r \cap \{h,\dots,n-2\}$ for $r \in \{A, B\}$. Because $|U_r| \ge \lfloor n/2\rfloor$ and $|L_{\mathrm{pos}} \cup \{n-1\}|
-= h + 1$, both private high-bit sets satisfy
-$|S_r| \ge |U_r| - (h + 1) \ge \lfloor n/2\rfloor - \lfloor n/3\rfloor - 1
+$N \ge H = 2^{n-1}$), set $h_{\mathrm{pad}} := \lfloor n/3\rfloor$ and
+$a := \lfloor h_{\mathrm{pad}}/2\rfloor$, reserve the low
+$h_{\mathrm{pad}}$ positions
+$L_{\mathrm{pos}} := \{0,\dots,h_{\mathrm{pad}}-1\}$ as public CRT
+padding, and put $S_r := U_r \cap \{h_{\mathrm{pad}},\dots,n-2\}$ for
+$r \in \{A, B\}$. Because $|U_r| \ge \lfloor n/2\rfloor$ and
+$|L_{\mathrm{pos}} \cup \{n-1\}| = h_{\mathrm{pad}} + 1$, both private
+high-bit sets satisfy
+$|S_r| \ge |U_r| - (h_{\mathrm{pad}} + 1) \ge \lfloor n/2\rfloor - \lfloor n/3\rfloor - 1
 \ge n/6 - 2$ for $r \in \{A, B\}$. For a uniform random
 assignment $X_r := \sum_{j \in S_r} x_j 2^j$ and an ordered $k$-tuple of
 distinct primes $(p_1,\dots,p_k) \subseteq \mathcal{P}$, write
@@ -517,13 +530,14 @@ draws $X_r, X_r'$ gives
 = 2^{-|S_r|} + (1 - 2^{-|S_r|})\,\E\bigl[\Prb[\forall i \in I,\; p_i^2 \mid \Delta] \;\big|\; X_r \neq X_r'\bigr],
 \qquad \Delta := |X_r - X_r'| \in (0, 2^{n-1}).
 \]
-Because $S_r \subseteq \{h,\dots,n-2\}$, every nonzero difference $\Delta$
-is divisible by $2^h$, so $\Delta/2^h < 2^{n-h}$. Every prime
+Because $S_r \subseteq \{h_{\mathrm{pad}},\dots,n-2\}$, every nonzero
+difference $\Delta$ is divisible by $2^{h_{\mathrm{pad}}}$, so
+$\Delta/2^{h_{\mathrm{pad}}} < 2^{n - h_{\mathrm{pad}}}$. Every prime
 $p \in \mathcal{P}$ satisfies $p^2 > T^2 > 2^{2(\lambda-1)}$, so the
 number $d(\Delta)$ of primes $p \in \mathcal{P}$ with $p^2 \mid \Delta$
-obeys $2^{2(\lambda-1)d(\Delta)} < 2^{n-h}$, whence
-$d(\Delta) < \frac{n-h}{2(\lambda-1)} \le \frac{n}{2\lambda}$ (as
-$h = \lfloor n/3\rfloor$ and $\lambda \ge 128$). Since
+obeys $2^{2(\lambda-1)d(\Delta)} < 2^{n - h_{\mathrm{pad}}}$, whence
+$d(\Delta) < \frac{n - h_{\mathrm{pad}}}{2(\lambda-1)} \le \frac{n}{2\lambda}$
+(as $h_{\mathrm{pad}} = \lfloor n/3\rfloor$ and $\lambda \ge 128$). Since
 $J > 2^{\lambda-1}/\lambda$ and $\lambda \ge 10\log_2 n$,
 $\frac{n}{2\lambda J} < n 2^{-\lambda} \le 2^{-9\lambda/10} < 1$, so
 $d(\Delta) < J$. Under without-replacement sampling,
@@ -604,13 +618,13 @@ $a_{i,0} + b_{i,1}$ and $a_{i,1} + b_{i,0}$ also differ from
 $a_{i,1} + b_{i,1}$ modulo $p_i^2$ (since $u_i, v_i \not\equiv 0 \pmod{p_i^2}$).
 
 Put $M_* := \prod_{i \in I_*} p_i^2 \le D^k$, so
-$\log_2 M_* \le 2k(\lambda+1) \le n/64 \ll h$. Let $A_{\mathrm{pad}} \in [0, M_*)$
+$\log_2 M_* \le 2k(\lambda+1) \le n/64 \ll h_{\mathrm{pad}}$. Let $A_{\mathrm{pad}} \in [0, M_*)$
 be the unique CRT residue satisfying
 $A_{\mathrm{pad}} \equiv -2^{n-1} - a_{i,1} - b_{i,1} \pmod{p_i^2}$ for
 all $i \in I_*$. We reduce $\UDISJ_{|I_*|}$ (the promise problem on
 $(x,y) \in \{0,1\}^{I_*} \times \{0,1\}^{I_*}$ with $|x \cap y| \in \{0,1\}$,
 deciding whether $|x \cap y| = 1$) to $g_{>T}$ under $\mathcal{B}$ using
-shared randomness and zero extra communication:
+shared public randomness and zero extra communication:
 \begin{enumerate}\setlength{\itemsep}{1pt}
 \item On input $x \in \{0,1\}^{I_*}$, Alice pads $I_A \setminus I_*$ with
 fixed dummy $0$'s, selects a canonical heavy vector $z^{(x)} \in \mathcal{F}_{A,[k]}$
@@ -621,16 +635,19 @@ relative to uniform $\{0,1\}^{S_A}$).
 $w^{(y)} \in \mathcal{F}_{B,I_A}$ matching $(b_{i,y_i})_{i \in I_*}$, and
 privately samples $X_B$ uniformly from $\{Z_{B,I_A} = w^{(y)}\}$ (density
 inflation $\le 2D^{|I_A|} \le 2D^k$ relative to uniform $\{0,1\}^{S_B}$).
-\item Using public randomness, both players draw $L$ uniformly from
-$\{L \in [0, 2^h) : L \equiv A_{\mathrm{pad}} \pmod{M_*}\}$ (density
-inflation $\le 2 M_* \le 2D^k$ relative to uniform $\{0,1\}^h$) and
-evaluate a majority-amplified $g_{>T}$-protocol (worst-case error
-$\le 1/10$) on $N := 2^{n-1} + X_A + X_B + L$.
+\item Using public randomness, both players draw $L_{\mathrm{pad}}$
+uniformly from
+$\{L_{\mathrm{pad}} \in [0, 2^{h_{\mathrm{pad}}}) : L_{\mathrm{pad}} \equiv A_{\mathrm{pad}} \pmod{M_*}\}$
+(density inflation $\le 2 M_* \le 2D^k$ relative to uniform
+$\{0,1\}^{h_{\mathrm{pad}}}$) and evaluate a majority-amplified
+public-coin $g_{>T}$-protocol (worst-case error $\le 1/10$) on
+$N := 2^{n-1} + X_A + X_B + L_{\mathrm{pad}}$.
 \end{enumerate}
-By construction, $X_A, X_B, L$ occupy pairwise disjoint bit sets covering
-$\{0,\dots,n-2\}$ and are mutually independent given any fixed promised
-input pair $(x,y)$, so the joint density of $N$ relative to uniform
-$[2^{n-1}, 2^n)$ is at most $(2D^k)(2D^{|I_A|})(2M_*) \le 8D^{3k}$.
+By construction, $X_A, X_B, L_{\mathrm{pad}}$ occupy pairwise disjoint
+bit sets covering $\{0,\dots,n-2\}$ and are mutually independent given
+any fixed promised input pair $(x,y)$, so the joint density of $N$
+relative to uniform $[2^{n-1}, 2^n)$ is at most
+$(2D^k)(2D^{|I_A|})(2M_*) \le 8D^{3k}$.
 For every $i \in I_*$, the orientation guarantees
 $N \equiv a_{i,x_i} + b_{i,y_i} - a_{i,1} - b_{i,1} \equiv 0 \pmod{p_i^2}$
 if and only if $x_i = y_i = 1$. Hence the selected-prime contribution to
@@ -641,12 +658,14 @@ essential.) On every promised input $(x,y)$, $g_{>T}(N) \neq |x \cap y|$
 implies that some \emph{unselected} prime $q > T$ with
 $q \notin \{p_i : i \in I_*\}$ (explicitly including any unused inventory
 prime in $[k] \setminus I_*$) satisfies $q^2 \mid N$.
-Split unselected primes at $2^a$ ($a = \lfloor h/2\rfloor$):
+Split unselected primes at $2^a$ ($a = \lfloor h_{\mathrm{pad}}/2\rfloor$):
 \begin{itemize}\setlength{\itemsep}{1pt}
 \item For $T < q \le 2^a$, $\gcd(q^2, M_*) = 1$; conditioned on any fixed
-$(X_A, X_B)$, $L$ varies uniformly over an arithmetic progression of step
-$M_*$ in $[0, 2^h)$, so $\Prb_L[q^2 \mid N \mid X_A, X_B] \le q^{-2} + O(M_* 2^{-h})$.
-Summing over $T < q \le 2^a$ contributes at most $T^{-1} + O(2^{a-h} D^k)$.
+$(X_A, X_B)$, $L_{\mathrm{pad}}$ varies uniformly over an arithmetic
+progression of step $M_*$ in $[0, 2^{h_{\mathrm{pad}}})$, so
+$\Prb_{L_{\mathrm{pad}}}[q^2 \mid N \mid X_A, X_B] \le q^{-2} + O(M_* 2^{-h_{\mathrm{pad}}})$.
+Summing over $T < q \le 2^a$ contributes at most
+$T^{-1} + O(2^{a - h_{\mathrm{pad}}} D^k)$.
 \item For $q > 2^a$, the uniform probability on $[2^{n-1}, 2^n)$ that
 some $q > 2^a$ satisfies $q^2 \mid N$ is at most
 $\sum_{2^a < q \le 2^{n/2}} (q^{-2} + 2^{-(n-1)}) = O(2^{-a} + 2^{-n/2})$.
@@ -655,46 +674,54 @@ $O(D^{3k}(2^{-a} + 2^{-n/2}))$.
 \end{itemize}
 Because $\log_2 D^{3k} \le 6k(\lambda+1) \le 3n/64$ whereas
 $a \ge n/6 - 1$, we have $\log_2 D^{3k} - a \le -23n/192 + 1$, giving
-exponentially decaying slack $2^{-23n/192+1}$. Thus uniformly over every
-promised input $(x,y)$ with $|x \cap y| \in \{0,1\}$,
+exponentially decaying slack $2^{-23n/192+1}$. Thus for all
+$n \ge n_0(T)$ uniformly over every promised input $(x,y)$ with
+$|x \cap y| \in \{0,1\}$,
 \[
 \Prb[g_{>T}(N) \neq |x \cap y| \mid (x,y)]
-\le T^{-1} + O\bigl(2^{a-h} D^k + D^{3k}(2^{-a} + 2^{-n/2})\bigr) = o(1) \le \frac{1}{10}.
+\le T^{-1} + O\bigl(2^{a - h_{\mathrm{pad}}} D^k + D^{3k}(2^{-a} + 2^{-n/2})\bigr) = o(1) \le \frac{1}{10}.
 \]
 Combining with the amplified $g_{>T}$-protocol solves $\UDISJ_{|I_*|}$
 with two-sided error $\le 1/5 \le 1/3$. By standard constant-factor
-majority amplification and coin fixing, any $1/3$-error randomized
-protocol for $\UDISJ_m$ yields a deterministic protocol with arbitrarily
-small constant distributional error on Razborov's hard
+majority amplification and coin fixing, any $1/3$-error public-coin
+randomized protocol for $\UDISJ_u$ yields a deterministic protocol with
+arbitrarily small constant distributional error on Razborov's hard
 distribution~\cite{razborov92} (building on
 Kalyanasundaram--Schnitger~\cite{ks92} for set intersection), forcing
-$R_{1/3}(\UDISJ_m) = \Omega(m)$ and hence
-$R_{1/3,\mathcal{B}}(g_{>T}) = \Omega(|I_*|) = \Omega(k) = \Omega(n/(\lambda+1))$.
+$R_{1/3}^{\mathrm{pub}}(\UDISJ_u) = \Omega(u)$ and hence
+$R_{1/3,\mathcal{B}}^{\mathrm{pub}}(g_{>T}) = \Omega(|I_*|) = \Omega(k) = \Omega(n/(\lambda+1))$.
 \end{proof}
 
 \begin{remark}[Finite orientation, box, and contamination witnesses outside the asymptotic $\lambda \ge 128$ regime in \texttt{verify.py}]
-At $n = 32$, $h = 15$, $T = 4$ ($\lambda = 2$), $p_1 = 5$, $p_2 = 7$
-($M = 1225$)---outside Theorem~\ref{thm:univ-comm}'s asymptotic hypotheses
-$\lambda \ge 128$, $k \ge 64$ and using $h = 15$ rather than
-$\lfloor n/3\rfloor = 10$---exhaustive enumeration exercises the finite
-residue-box, odd-modulus orientation, and contamination mechanisms: all
-$12{,}870/12{,}870$ balanced $8$-of-$16$ high-word masks contain a
-$2$-coordinate binary residue box (compared to $515/924$ at width $12$
-and $3{,}431/3{,}432$ at width $14$), and across all $6{,}435$ unordered
-balanced partitions ($102{,}960$ truth-table checks), zero failures occur
-after orientation. Under canonical lexicographical box selection, exactly
-$51$ coordinate reversals are triggered (all mod $49$), whereas omitting
-orientation causes $204$ truth-table failures. On the split Alice
-$\{15..22\}$, Bob $\{23..30\}$ ($T = 4$, $A_{\mathrm{pad}} = 573 \bmod 1225$,
-Bob fixed at $y=(1,1)$, $X_B = 1{,}442{,}840{,}576$), five exact factored
+At $n = 32$, $h_{\mathrm{pad}} = 15$, $T = 4$ ($\lambda = 2$), $p_1 = 5$,
+$p_2 = 7$ ($M_* = 1225$)---outside Theorem~\ref{thm:univ-comm}'s
+asymptotic hypotheses $\lambda \ge 128$, $k \ge 64$ and using
+$h_{\mathrm{pad}} = 15$ rather than $\lfloor n/3\rfloor = 10$---exhaustive
+enumeration exercises the finite residue-box, odd-modulus orientation,
+and contamination mechanisms: all $12{,}870/12{,}870$ balanced
+$8$-of-$16$ high-word masks contain a $2$-coordinate binary residue box
+(compared to $515/924$ at width $12$ and $3{,}431/3{,}432$ at width $14$),
+and across all $6{,}435$ unordered balanced partitions ($102{,}960$
+truth-table checks), zero failures occur after orientation. Under
+canonical lexicographical box selection, exactly $51$ coordinate reversals
+are triggered (all mod $49$), whereas omitting orientation causes $204$
+truth-table failures. On the split Alice $\{15,\dots,22\}$, Bob
+$\{23,\dots,30\}$ ($T = 4$, $A_{\mathrm{pad}} = 573 \bmod 1225$, Bob
+fixed at $y=(1,1)$, $X_B = 1{,}442{,}840{,}576$), five exact factored
 witnesses verify every case:
-(i) $N = 3{,}590{,}324{,}797$ ($x=(0,0), L=573$, no $p^2>16$, $g_{>4}=0$);
-(ii) $N = 3{,}591{,}143{,}997$ ($x=(0,1), L=573$, $[7]$, $g_{>4}=1$);
+(i) $N = 3{,}590{,}324{,}797$ ($x=(0,0), L_{\mathrm{pad}}=573$, no $p^2>16$, $g_{>4}=0$);
+(ii) $N = 3{,}591{,}143{,}997$ ($x=(0,1), L_{\mathrm{pad}}=573$, $[7]$, $g_{>4}=1$);
 (iii) $N = 3{,}597{,}576{,}325 = 5^2\cdot 7^2\cdot 2{,}936{,}797$
-($x=(1,1), L=10{,}373$, $g_{>4}=0$, witnessing unrestricted $\DISJ$ failure);
+($x=(1,1), L_{\mathrm{pad}}=10{,}373$, $g_{>4}=0$, witnessing unrestricted $\DISJ$ failure);
 and two-sided $11^2$-contamination toggles
-(iv) $N = 3{,}590{,}337{,}047$ ($x=(0,0), L=12{,}823$, $[11]$, $g_{>4}\colon 0\to 1$)
-and (v) $N = 3{,}591{,}153{,}797$ ($x=(0,1), L=10{,}373$, $[7,11]$, $g_{>4}\colon 1\to 0$).
+(iv) $N = 3{,}590{,}337{,}047$ ($x=(0,0), L_{\mathrm{pad}}=12{,}823$, $[11]$, $g_{>4}\colon 0\to 1$)
+and (v) $N = 3{,}591{,}153{,}797$ ($x=(0,1), L_{\mathrm{pad}}=10{,}373$, $[7,11]$, $g_{>4}\colon 1\to 0$).
+In addition, two finite density-factor sanity controls in
+\texttt{verify.py} check why the constant factors in $2M_*$ and $8D^{3k}$
+are retained: $|\{x \in [0, 256) : x \equiv 34 \pmod{35}\}| = 7$ gives
+padding density $256/7 \in (35, 70]$ (\texttt{S2\_PAD\_CTRL}), and
+$4096/5 \in (256, 1536]$ lies below $8\cdot 4^6 = 32{,}768$
+(\texttt{S2\_JOINT\_CTRL}).
 \end{remark}
 
 The proof of Theorem~\ref{thm:univ-comm} does not rely on partitioning all
@@ -710,17 +737,17 @@ growing read counts.
 
 \begin{corollary}[Uniform private-set communication and arbitrary fixed-schedule oblivious read-$r$ branching programs]\label{cor:obliv-read-r}
 Let $T(n)$ lie in the standing regime $\log n = o(\lambda)$, $\lambda = o(n)$
-and set $h := \lfloor n/3\rfloor$. There exist an absolute constant
-$c_0 > 0$ and a threshold $n_0$ (depending only on $T(\cdot)$, independent
-of $\alpha$ and $r$) such that for every $n \ge n_0$:
+and set $h_{\mathrm{pad}} := \lfloor n/3\rfloor$. There exist an absolute
+constant $c_0 > 0$ and a threshold $n_0$ (depending only on $T(\cdot)$,
+independent of $\alpha$ and $r$) such that for every $n \ge n_0$:
 \begin{enumerate}\setlength{\itemsep}{2pt}
 \item \emph{Uniform private-set communication.} For any
 $\alpha \in (0, 1/6]$ with $c_\alpha := \min(\alpha/2, 1/128)$ satisfying
 $k := \lfloor c_\alpha n / (\lambda + 1)\rfloor \ge 64$, whenever
-$S_A, S_B \subseteq \{h, \dots, n-2\}$ are disjoint subsets with
-$|S_A|, |S_B| \ge \alpha n$, every $1/3$-error public-coin two-party
-protocol computing $g_{>T}$ in which Alice holds $S_A$, Bob holds $S_B$,
-and both players observe all remaining bits
+$S_A, S_B \subseteq \{h_{\mathrm{pad}}, \dots, n-2\}$ are disjoint
+subsets with $|S_A|, |S_B| \ge \alpha n$, every $1/3$-error public-coin
+two-party protocol computing $g_{>T}$ in which Alice holds $S_A$, Bob
+holds $S_B$, and both players observe all remaining bits
 $\{0,\dots,n-1\} \setminus (S_A \cup S_B)$ requires
 \[
 R_{1/3,(S_A, S_B)}^{\mathrm{pub}}(g_{>T}) \ge c_0 k
@@ -756,7 +783,7 @@ $W_{\BP} = n^{\omega(1)}$.
 For~(1), choose $n_0$ (depending only on $T(\cdot)$) large enough that
 every $n \ge n_0$ satisfies $\lambda \ge 128$, $\lambda \ge 10\log_2 n$,
 and the monotone upper bound
-$T^{-1} + O(2^{a-h} D^{k_{\max}} + D^{3 k_{\max}}(2^{-a} + 2^{-n/2})) \le 1/10$
+$T^{-1} + O(2^{a - h_{\mathrm{pad}}} D^{k_{\max}} + D^{3 k_{\max}}(2^{-a} + 2^{-n/2})) \le 1/10$
 at $k_{\max} := \lfloor n / (128(\lambda+1))\rfloor$ (where
 $\log_2 D^{3 k_{\max}} \le 3n/64$ gives the exponential slack
 $2^{-23n/192+1}$). Given any $\alpha \in (0, 1/6]$ with
@@ -767,23 +794,25 @@ so $2^{-|S_r|} \le 2^{-\lambda s}$ and Lemmas~\ref{lem:col}
 and~\ref{lem:shat} hold verbatim, yielding $I_* \subseteq I_A \subseteq [k]$
 with $|I_*| \ge k/64$ and oriented residue pairs
 $(a_{i,0}, a_{i,1}), (b_{i,0}, b_{i,1})$ modulo $p_i^2$. Put
-$R_{\mathrm{pub}} := \{h, \dots, n-2\} \setminus (S_A \cup S_B)$. In the
-$\UDISJ_{|I_*|}$ reduction of Theorem~\ref{thm:univ-comm}, Alice and Bob
-use public randomness to sample $x_j \in \{0,1\}$ independently and
-uniformly for all $j \in R_{\mathrm{pub}}$, forming
+$R_{\mathrm{pub}} := \{h_{\mathrm{pad}}, \dots, n-2\} \setminus (S_A \cup S_B)$.
+In the $\UDISJ_{|I_*|}$ reduction of Theorem~\ref{thm:univ-comm}, Alice
+and Bob use public randomness to sample $x_j \in \{0,1\}$ independently
+and uniformly for all $j \in R_{\mathrm{pub}}$, forming
 $X_{\mathrm{pub}} := \sum_{j \in R_{\mathrm{pub}}} x_j 2^j$; then they
 compute the unique CRT residue $A_{\mathrm{pad}}(X_{\mathrm{pub}}) \in [0, M_*)$
 satisfying
 $A_{\mathrm{pad}}(X_{\mathrm{pub}}) \equiv -2^{n-1} - X_{\mathrm{pub}} - a_{i,1} - b_{i,1} \pmod{p_i^2}$
-for every $i \in I_*$, draw $L$ uniformly from
-$\{L \in [0, 2^h) : L \equiv A_{\mathrm{pad}}(X_{\mathrm{pub}}) \pmod{M_*}\}$,
-and set $N := 2^{n-1} + X_A + X_B + X_{\mathrm{pub}} + L$. Given any fixed
-promised input pair $(x,y)$, $X_A$, $X_B$, and $X_{\mathrm{pub}}$ are
-mutually independent on disjoint bit sets and $L$ depends only on
-$X_{\mathrm{pub}}$, with $X_{\mathrm{pub}}$ uniform on $\{0,1\}^{R_{\mathrm{pub}}}$
-(density factor $1$) and $L \mid X_{\mathrm{pub}}$ having density at most
-$2M_* \le 2D^k$ on $\{0,1\}^h$. Hence the joint density of $N$ on
-$[2^{n-1}, 2^n)$ remains at most $(2D^k)(2D^{|I_A|})(1)(2M_*) \le 8D^{3k} \le 8D^{3k_{\max}}$.
+for every $i \in I_*$, draw $L_{\mathrm{pad}}$ uniformly from
+$\{L_{\mathrm{pad}} \in [0, 2^{h_{\mathrm{pad}}}) : L_{\mathrm{pad}} \equiv A_{\mathrm{pad}}(X_{\mathrm{pub}}) \pmod{M_*}\}$,
+and set $N := 2^{n-1} + X_A + X_B + X_{\mathrm{pub}} + L_{\mathrm{pad}}$.
+Given any fixed promised input pair $(x,y)$, $X_A$, $X_B$, and
+$X_{\mathrm{pub}}$ are mutually independent on disjoint bit sets and
+$L_{\mathrm{pad}}$ depends only on $X_{\mathrm{pub}}$, with
+$X_{\mathrm{pub}}$ uniform on $\{0,1\}^{R_{\mathrm{pub}}}$ (density
+factor $1$) and $L_{\mathrm{pad}} \mid X_{\mathrm{pub}}$ having density
+at most $2M_* \le 2D^k$ on $\{0,1\}^{h_{\mathrm{pad}}}$. Hence the joint
+density of $N$ on $[2^{n-1}, 2^n)$ remains at most
+$(2D^k)(2D^{|I_A|})(1)(2M_*) \le 8D^{3k} \le 8D^{3k_{\max}}$.
 Conditioning on $(X_A, X_B, X_{\mathrm{pub}})$ for $T < q \le 2^a$ and
 applying the $8D^{3k_{\max}}$ density bound for $q > 2^a$ keeps the
 unselected-prime error at most $1/10$ uniformly for all $n \ge n_0$
@@ -792,11 +821,12 @@ absolute constant yields
 $R_{1/3,(S_A, S_B)}^{\mathrm{pub}}(g_{>T}) \ge c_0 k$.
 
 For~(2) and~(3), let $\mathcal{S}$ be the fixed oblivious read-$r$
-schedule over $\{0,\dots,n-1\}$, and put $U := \{h,\dots,n-2\}$
-($|U| \ge 2n/3 - 1$, assuming $n \ge \max(n_0, 6)$). Partition
-$U = \bigsqcup_{f=0}^r U_f$ by read multiplicity $f$ in $\mathcal{S}$; by
-pigeonhole, some $f \in \{0,\dots,r\}$ has $|U_f| \ge |U|/(r+1)$. If
-$f = 0$, splitting $U_0$ into disjoint sets $S_A, S_B$ of size
+schedule over $\{0,\dots,n-1\}$, and put
+$U := \{h_{\mathrm{pad}},\dots,n-2\}$ ($|U| \ge 2n/3 - 1$, assuming
+$n \ge \max(n_0, 6)$). Partition $U = \bigsqcup_{f=0}^r U_f$ by read
+multiplicity $f$ in $\mathcal{S}$; by pigeonhole, some
+$f \in \{0,\dots,r\}$ has $|U_f| \ge |U|/(r+1)$. If $f = 0$, splitting
+$U_0$ into disjoint sets $S_A, S_B$ of size
 $\lfloor |U_0|/2\rfloor \ge \frac{n}{4(r+1)} \ge \alpha_r n$ allows Alice
 and Bob to simulate the branching program with $0$ bits of communication
 (it never reads $S_A \cup S_B$, and the players share the program's
@@ -824,28 +854,33 @@ $\mathcal{S}$ has at most $b \le 4r^2$ alternating runs of $S_A$-reads
 and $S_B$-reads, hence at most $a \le 4r^2 - 1$ ownership changes.
 Sharing the public bits and the program's randomized transition coins,
 Alice and Bob simulate the branching program by transmitting
-$\lceil\log_2 W_{\BP}\rceil$ bits at each ownership change (note $a \ge 1$,
-else one player evaluates the program with $0$ communication,
-contradicting~(1)), forcing
-$a\lceil\log_2 W_{\BP}\rceil \ge R_{1/3,(S_A, S_B)}^{\mathrm{pub}}(g_{>T})
+$\lceil\log_2 W_{\BP}\rceil$ bits at each ownership change, with the
+owner of the final run producing the output bit directly without an extra
+message (note $a \ge 1$ and $W_{\BP} \ge 2$, else one player evaluates
+the program with $0$ communication, contradicting~(1)). Hence
+$\lceil\log_2 W_{\BP}\rceil \le 2\log_2 W_{\BP}$, forcing
+$2 a \log_2 W_{\BP} \ge a\lceil\log_2 W_{\BP}\rceil
+\ge R_{1/3,(S_A, S_B)}^{\mathrm{pub}}(g_{>T})
 \ge c_0 \lfloor \min(\alpha_r/2, 1/128)\, n / (\lambda + 1)\rfloor$.
-Dividing by $a \le 4r^2 - 1$ yields~\eqref{eq:obliv-read-r-grow} and,
-for fixed $r$,~\eqref{eq:obliv-read-r}. At flagship
+Dividing by $2a < 8r^2$ yields~\eqref{eq:obliv-read-r-grow} and, for
+fixed $r$,~\eqref{eq:obliv-read-r}. At flagship
 $\lambda = \lceil n^{1/3}\rceil$ and $r = \lfloor\log_2\log_2 n\rfloor$,
 $4^r \le (\log_2 n)^2$ gives $\log_2 W_{\BP} = \Omega(n^{2/3}/(\log n)^5)
 = \omega(\log n)$, hence $W_{\BP} = n^{\omega(1)}$.
 \end{proof}
 
 We next turn to fixed-block $d$-party NOF communication ($d \ge 2$ fixed),
-where a naive fixed-cutoff prime-square tail incurs an $M^d$ density loss.
-The following variable-low-block tail lemma avoids $M^d$ blowup entirely.
+where a naive fixed-cutoff prime-square tail incurs an
+$M_{\mathrm{crt}}^d$ density loss. The following variable-low-block tail
+lemma avoids $M_{\mathrm{crt}}^d$ blowup entirely.
 
 \begin{theorem}[Variable-low-block tail lemma and multiparty NOF lower bounds]\label{thm:nof}
 Fix an integer $d \ge 2$ and let $T(n)$ lie in the standing regime
 $\log n = o(\lambda)$, $\lambda = o(n)$. Partition the $n - 1$ free bits
 of $N \in [2^{n-1}, 2^n)$ into $d$ consecutive blocks: $d - 1$ low blocks
-$X_1, \dots, X_{d-1}$ of width $m := \lfloor n/d\rfloor$ ($H_0 := 2^m$)
-and one top block $X_d$ of width $n - 1 - (d-1)m \ge m - 1$. Then:
+$X_1, \dots, X_{d-1}$ of width $m_{\mathrm{blk}} := \lfloor n/d\rfloor$
+($H_0 := 2^{m_{\mathrm{blk}}}$) and one top block $X_d$ of width
+$n - 1 - (d-1)m_{\mathrm{blk}} \ge m_{\mathrm{blk}} - 1$. Then:
 \begin{enumerate}\setlength{\itemsep}{2pt}
 \item \emph{Multiparty NOF communication.}
 $R_{1/3}^{\mathrm{NOF},d}(g_{>T}) = \Omega_d(n/\lambda)$ (giving
@@ -863,13 +898,15 @@ $\mathrm{Size}_{\MAJ \circ \PTF_\ell}(g_{>T}) + 1 \ge
 \end{theorem}
 
 \begin{proof}
-Set $k := \lfloor m / (32(\lambda+1))\rfloor$, choose $k$ distinct primes
-$p_1,\dots,p_k \in \mathcal{P}$, and put $M := \prod_{i=1}^k p_i^2 \le D^k
-\le 2^{m/16}$. Using shared public randomness, for each block
-$r \in \{1,\dots,d\}$ (starting at bit offset $L_{r-1} := (r-1)m$, with
-$L_0 = 0$ and block width $m_r := m$ for $r < d$, $m_d := n - 1 - (d-1)m$)
-and every $z \in \{0,1\}^k$, sample an independent table entry
-$X_r(z)$ uniformly from $[0, 2^{m_r})$ subject to
+Set $k := \lfloor m_{\mathrm{blk}} / (32(\lambda+1))\rfloor$, choose $k$
+distinct primes $p_1,\dots,p_k \in \mathcal{P}$, and put
+$M_{\mathrm{crt}} := \prod_{i=1}^k p_i^2 \le D^k \le 2^{m_{\mathrm{blk}}/16}$.
+Using shared public randomness, for each block $r \in \{1,\dots,d\}$
+(starting at bit offset $L_{r-1} := (r-1)m_{\mathrm{blk}}$, with
+$L_0 = 0$ and block width $m_{\mathrm{blk},r} := m_{\mathrm{blk}}$ for
+$r < d$, $m_{\mathrm{blk},d} := n - 1 - (d-1)m_{\mathrm{blk}}$) and every
+$z \in \{0,1\}^k$, sample an independent table entry $X_r(z)$ uniformly
+from $[0, 2^{m_{\mathrm{blk},r}})$ subject to
 $2^{L_{r-1}} X_r(z) \equiv \rho_i(z_i) \pmod{p_i^2}$ for all $i \in [k]$,
 where $\rho_i(b) \equiv b \pmod{p_i^2}$ for $r \in \{1,\dots,d-1\}$ and
 $2^{L_{d-1}} X_d(z) + 2^{n-1} \equiv z_i - d \pmod{p_i^2}$ (for
@@ -883,38 +920,49 @@ $p_i^2 \mid N$ iff $\prod_{r=1}^d x_i^{(r)} = 1$, and the selected-prime
 contribution equals $\GIP_{d,k}(x^{(1)},\dots,x^{(d)}) :=
 \bigoplus_{i=1}^k \prod_{r=1}^d x_i^{(r)}$.
 
-To bound the unselected-prime tail without $M^d$ blowup, take $n$ large
-enough that $m \ge 40$ and set $a := \lfloor m/4\rfloor$ (then
-$a/2 \ge (m - 3)/8 \ge m/16 + 2$, so $4M \le 2^{m/16 + 2} \le 2^{a/2}$). For any fixed input $(x^{(1)},\dots,x^{(d)})$ and any
-unselected prime $q > T$ with $q \notin \{p_1,\dots,p_k\}$:
+To bound the unselected-prime tail without $M_{\mathrm{crt}}^d$ blowup,
+take $n$ large enough that $m_{\mathrm{blk}} \ge 40$ and set
+$a := \lfloor m_{\mathrm{blk}}/4\rfloor$ (then
+$a/2 \ge (m_{\mathrm{blk}} - 3)/8 \ge m_{\mathrm{blk}}/16 + 2$, so
+$4M_{\mathrm{crt}} \le 2^{m_{\mathrm{blk}}/16 + 2} \le 2^{a/2}$). For any
+fixed input $(x^{(1)},\dots,x^{(d)})$ and any unselected prime $q > T$
+with $q \notin \{p_1,\dots,p_k\}$:
 \begin{itemize}\setlength{\itemsep}{1pt}
-\item If $T < q \le 2^a$, $\gcd(q^2, M) = 1$, so conditioning on
-$X_2,\dots,X_d$ and using only the lowest block $X_1 \in [0, 2^m)$ gives
-$\Prb[q^2 \mid N] \le q^{-2} + 2M 2^{-m}$.
+\item If $T < q \le 2^a$, $\gcd(q^2, M_{\mathrm{crt}}) = 1$, so
+conditioning on $X_2,\dots,X_d$ and using only the lowest block
+$X_1 \in [0, 2^{m_{\mathrm{blk}}})$ gives
+$\Prb[q^2 \mid N] \le q^{-2} + 2M_{\mathrm{crt}} 2^{-m_{\mathrm{blk}}}$.
 \item If $q > 2^a$ (and $q^2 < 2^n$), let $h \in \{1,\dots,d\}$ be the
 \emph{least} index with $q^2 \le 2^{L_h}$ (where $L_d := n$), so
-$q^2 > 2^{L_{h-1}} = 2^{(h-1)m}$ when $h \ge 2$ and $q > 2^a$ when $h = 1$.
-Condition on all upper blocks $X_{h+1},\dots,X_d$. For $h < d$, the lowest
-$h$ free blocks assemble an integer $Y_h \in [0, 2^{L_h})$ of density at
-most $(2M)^h \le (4M)^h$ relative to uniform $[0, 2^{L_h})$; for $h = d$,
-the fixed leading bit $x_{n-1} = 1$ incurs one extra factor of $2$
-relative to uniform $[0, 2^n)$, giving density at most
-$2(2M)^d \le (4M)^d$ (since $d \ge 2 \implies 2\cdot 2^d \le 4^d$).
-When $h = 1$, $4M \le 2^{a/2} < q^{1/2}$; when $h \ge 2$ (as $m \ge 40 > 32$),
-$\frac{h}{h-1}(\frac{m}{16} + 2) \le 2(\frac{m}{16} + 2) = \frac{m}{8} + 4 \le \frac{m}{4}$,
-so multiplying by $h - 1$ gives $h(\frac{m}{16} + 2) \le \frac{(h-1)m}{4}$,
-whence $(4M)^h \le 2^{h(m/16 + 2)} \le 2^{(h-1)m/4} < q^{1/2}$.
-In every case $(4M)^h \le q^{1/2}$ and $q^2 \le 2^{L_h}$, so a uniform
+$q^2 > 2^{L_{h-1}} = 2^{(h-1)m_{\mathrm{blk}}}$ when $h \ge 2$ and
+$q > 2^a$ when $h = 1$. Condition on all upper blocks
+$X_{h+1},\dots,X_d$. For $h < d$, the lowest $h$ free blocks assemble an
+integer $Y_h \in [0, 2^{L_h})$ of density at most
+$(2M_{\mathrm{crt}})^h \le (4M_{\mathrm{crt}})^h$ relative to uniform
+$[0, 2^{L_h})$; for $h = d$, the fixed leading bit $x_{n-1} = 1$ incurs
+one extra factor of $2$ relative to uniform $[0, 2^n)$, giving density at
+most $2(2M_{\mathrm{crt}})^d \le (4M_{\mathrm{crt}})^d$ (since
+$d \ge 2 \implies 2\cdot 2^d \le 4^d$). When $h = 1$,
+$4M_{\mathrm{crt}} \le 2^{a/2} < q^{1/2}$; when $h \ge 2$ (as
+$m_{\mathrm{blk}} \ge 40 > 32$),
+$\frac{h}{h-1}(\frac{m_{\mathrm{blk}}}{16} + 2)
+\le 2(\frac{m_{\mathrm{blk}}}{16} + 2) = \frac{m_{\mathrm{blk}}}{8} + 4
+\le \frac{m_{\mathrm{blk}}}{4}$, so multiplying by $h - 1$ gives
+$h(\frac{m_{\mathrm{blk}}}{16} + 2) \le \frac{(h-1)m_{\mathrm{blk}}}{4}$,
+whence
+$(4M_{\mathrm{crt}})^h \le 2^{h(m_{\mathrm{blk}}/16 + 2)}
+\le 2^{(h-1)m_{\mathrm{blk}}/4} < q^{1/2}$. In every case
+$(4M_{\mathrm{crt}})^h \le q^{1/2}$ and $q^2 \le 2^{L_h}$, so a uniform
 integer in $[0, 2^{L_h})$ is divisible by $q^2$ with probability at most
 $2 q^{-2}$, yielding
 \[
-\Prb[q^2 \mid N] \le (4M)^h \cdot 2 q^{-2} \le 2 q^{-3/2}
+\Prb[q^2 \mid N] \le (4M_{\mathrm{crt}})^h \cdot 2 q^{-2} \le 2 q^{-3/2}
 \]
-uniformly over all $q > 2^a$ with zero $M^d$ loss.
+uniformly over all $q > 2^a$ with zero $M_{\mathrm{crt}}^d$ loss.
 \end{itemize}
 Summing over all unselected $q > T$ gives total contamination
-$\eta_{\mathrm{NOF}} \le T^{-1} + 2^{a+1} M 2^{-m} + \sum_{q > 2^a} 2 q^{-3/2}
-= O(T^{-1} + 2^{-a/2}) = o(1)$.
+$\eta_{\mathrm{NOF}} \le T^{-1} + 2^{a+1} M_{\mathrm{crt}} 2^{-m_{\mathrm{blk}}}
++ \sum_{q > 2^a} 2 q^{-3/2} = O(T^{-1} + 2^{-a/2}) = o(1)$.
 Constant-factor majority amplification of a $1/3$-error NOF protocol for
 $g_{>T}$ reduces its error to $\le 1/10$; adding $\eta_{\mathrm{NOF}} \le 1/10$
 solves $\GIP_{d,k}$ with error $\le 1/5 \le 1/3$, so
@@ -954,6 +1002,26 @@ $\frac{1}{8S} \le 2^c \cdot 2^{-\Omega_\ell(k_*)}$. Since
 $2^c = (n S)^{O_\ell(1)}$, rearranging gives
 $S + 1 \ge 2^{\Omega_\ell(k_*) - O_\ell(\log n)} = 2^{\Omega_\ell(\min(\lambda, n/\lambda)) - O_\ell(\log n)}$.
 \end{proof}
+
+\begin{remark}[Finite sanity checks for Corollary~\ref{cor:obliv-read-r} and Theorem~\ref{thm:nof} in \texttt{verify.py}]
+For Corollary~\ref{cor:obliv-read-r}, on the $16$-variable interleaved
+read-$2$ schedule $(0,\dots,15,\, 0,5,10,15,4,9,14,3,8,13,2,7,12,1,6,11)$
+partitioned into $b = 4\cdot 2^2 = 16$ segments of length $2$,
+\texttt{verify.py} confirms $208 \ge \frac{1}{2}\cdot 16^2 = 128$
+disjoint-signature pairs, evaluates all $2^{16} = 65{,}536$ binary
+colorings to obtain exact $\E_I[|A(I)|\cdot|B(I)|] = 13 \ge 8$, and
+extracts disjoint private sets $|S_A| = |S_B| = 8$ with $15 \le 15$
+alternations. For Theorem~\ref{thm:nof}, \texttt{verify.py} checks the
+exact integer charging inequalities $8\lfloor m_{\mathrm{blk}}/4\rfloor \ge m_{\mathrm{blk}} + 32$
+and $h(m_{\mathrm{blk}} + 32) \le 4(h-1)m_{\mathrm{blk}}$
+($40 \le m_{\mathrm{blk}} \le 60$, $2 \le h \le 6$) together with
+$2(2M_{\mathrm{crt}})^d \le (4M_{\mathrm{crt}})^d$ ($2 \le d \le 8$),
+and verifies a finite $37$-bit zero-tail $3$-party $\GIP_{3,2}$ table at
+$T = 4$ ($p_1 = 5, p_2 = 7$, $m_{\mathrm{blk}} = 12$,
+$X_1 = (0, 50, 1176, 1)$, $X_2 = (0, 1100, 931, 806)$,
+$X_3 = (871, 571, 332, 2482)$) across all $64$ cells (exact $14$ ones,
+zero unselected prime squares).
+\end{remark}
 
 \section{Signed-CRT Planting, Deterministic Scattered Streaming, Read-\texorpdfstring{$k$}{k} Checkpoints, and Periodic Gram Growth}
 
@@ -1099,7 +1167,8 @@ selected predecessor $j \in I$ with $0 \le j \le u < j + g$,
 |\cos(\pi 2^j \delta)| \le 1 - 4^{-g}.
 \end{equation}
 \item \emph{Deterministic bounded-gap scattered Gram bound.} Put
-$L := \lceil B/128\rceil$, $E_B := 2\sum_{i=0}^{L-1}\binom{2B}{i}$, and
+$L_{\mathrm{win}} := \lceil B/128\rceil$,
+$E_B := 2\sum_{i=0}^{L_{\mathrm{win}}-1}\binom{2B}{i}$, and
 $w := 384\,g\,4^g$. Suppose $I \subseteq \{0,\dots,n-2\}$ covers $w$
 disjoint windows $W_1,\dots,W_w \subseteq \{0,\dots,n-2\}$ of length $2B$
 such that every position $u \in \bigcup_{r=1}^w W_r$ has a predecessor
@@ -1132,7 +1201,9 @@ and $\log_2(\gamma C/K_g) = \Omega_g(n)$), this forces $S = \Omega_g(n/t)$.
 For example, even/odd schedules (reading all even indices in any internal
 order---including forward or reversed---followed by all odd indices in any
 internal order on each pass) satisfy $g = 2$ at $B = \Theta(n)$ while
-containing zero consecutive bit pairs.
+containing zero consecutive bit pairs (placing the $w$ windows at positions
+$\ge 1$, since position $0$ has no odd predecessor, which is accommodated
+by $2Bw + (g - 1) \le n - 1$).
 \item \emph{Read-$k$ checkpoint criterion:} If a randomized worst-case
 error-$\le 1/3$ oblivious read-$k_{\mathrm{read}}$ branching program of
 width $W_{\BP}$ computing original $g_{>T}$ admits disjoint sets $A, B'$
@@ -1143,9 +1214,12 @@ between $A$ and $B'$, then
 a\log_2 W_{\BP} \ge 2\log_2\!\left(\frac{\gamma C}{K_g}\right).
 \end{equation}
 (Note that full pass reversals of an even/odd stream are also handled
-directly by~\eqref{eq:readk} with $a \le 2t - 1$ ownership changes.) When
-$A$ and $B'$ satisfy~(2) at the linear-window planting $B = \Theta_g(n)$
-and $a = O(k_{\mathrm{read}})$,~\eqref{eq:readk} yields the sharper
+directly by~\eqref{eq:readk} with $a \le 2t - 1$ ownership changes.)
+Accordingly, call a fixed oblivious read-$k_{\mathrm{read}}$ schedule
+\emph{bounded-alternation, bounded-gap} (with gap $g$) if it admits
+disjoint sets $A, B'$ satisfying~(2) at the linear-window planting
+$B = \Theta_g(n)$ with $a = O(k_{\mathrm{read}})$ ownership changes;
+for every such schedule,~\eqref{eq:readk} yields the sharper
 linear-exponent bound $W_{\BP} \ge 2^{\Omega_g(n/k_{\mathrm{read}})}$.
 (Compare Corollary~\ref{cor:obliv-read-r}(2)--(3), which yields
 $W_{\BP} \ge 2^{\Omega_r(n/(\lambda+1))}$ for arbitrary fixed constant-$r$
@@ -1187,36 +1261,38 @@ Each index $u = j_0 + r - 1 \in W$ ($1 \le r \le 2B$) is a transition iff
 $b_r \neq b_{r+1}$ (if $(b_r, b_{r+1}) \in \{(0,1), (1,0)\}$, then
 $\{2^u\delta\} \in (1/4, 3/4)$; otherwise $\{2^u\delta\} \in (0, 1/4) \cup (3/4, 1)$).
 Hence among the $2^{2B+1}$ prefixes $(b_1,\dots,b_{2B+1})$, at most
-$2\sum_{i=0}^{L-1}\binom{2B}{i} = E_B$ have strictly fewer than $L$
-transitions in $W$. Because every $\theta' \in \Phi$ has odd denominator
-at most $R$, multiplication by $2^{j_0}$ preserves distinctness and the
-$R^{-2}$ toroidal separation modulo $1$; each dyadic interval of length
-$2^{-(2B+1)} < R^{-2}$ therefore contains at most one $\theta' \in \Phi$.
-Consequently, at most $w E_B$ columns $\theta' \in \Phi$ are exceptional
-(having $< L$ transitions in at least one of the $w$ windows), each
-contributing at most $1$ to $\sum_{\theta'}|G_I(\theta,\theta')|$. Every
-remaining nonexceptional column $\theta'$ has at least $w L$ distinct
-transitions across the disjoint windows $W_1,\dots,W_w$. By hypothesis,
-each such transition $u$ has a predecessor $j \in I$ with
-$0 \le j \le u < j + g$; each $j \in I$ can serve as predecessor to at
-most $g$ integers $\{j,\dots,j+g-1\}$, so at least $wL/g$ distinct indices
-$j \in I$ satisfy~\eqref{eq:backward}. Using $1 - x \le e^{-x} < 2^{-x}$
-on $(0,1]$ and $w L/(g 4^g) = 384 \lceil B/128\rceil \ge 3B$,
+$2\sum_{i=0}^{L_{\mathrm{win}}-1}\binom{2B}{i} = E_B$ have strictly fewer
+than $L_{\mathrm{win}}$ transitions in $W$. Because every $\theta' \in \Phi$
+has odd denominator at most $R$, multiplication by $2^{j_0}$ preserves
+distinctness and the $R^{-2}$ toroidal separation modulo $1$; each dyadic
+interval of length $2^{-(2B+1)} < R^{-2}$ therefore contains at most one
+$\theta' \in \Phi$. Consequently, at most $w E_B$ columns $\theta' \in \Phi$
+are exceptional (having $< L_{\mathrm{win}}$ transitions in at least one of
+the $w$ windows), each contributing at most $1$ to
+$\sum_{\theta'}|G_I(\theta,\theta')|$. Every remaining nonexceptional column
+$\theta'$ has at least $w L_{\mathrm{win}}$ distinct transitions across the
+disjoint windows $W_1,\dots,W_w$. By hypothesis, each such transition $u$
+has a predecessor $j \in I$ with $0 \le j \le u < j + g$; each $j \in I$
+can serve as predecessor to at most $g$ integers $\{j,\dots,j+g-1\}$, so at
+least $w L_{\mathrm{win}}/g$ distinct indices $j \in I$
+satisfy~\eqref{eq:backward}. Using $1 - x \le e^{-x} < 2^{-x}$ on $(0,1]$
+and $w L_{\mathrm{win}}/(g 4^g) = 384 \lceil B/128\rceil \ge 3B$,
 \[
-|G_I(\theta,\theta')| \le (1 - 4^{-g})^{w L / g}
-\le 2^{-w L / (g 4^g)} \le 2^{-3B}.
+|G_I(\theta,\theta')| \le (1 - 4^{-g})^{w L_{\mathrm{win}} / g}
+\le 2^{-w L_{\mathrm{win}} / (g 4^g)} \le 2^{-3B}.
 \]
 Summing over $|\Phi| \le R^2 \le 2^{2B}$ columns bounds the nonexceptional
 row sum by $2^{-B}$. By Gershgorin's circle theorem (symmetric absolute
 row-sum bound), $\|G_I\|_\op \le 1 + w E_B + 2^{-B} = K_g$.
-For the non-asymptotic envelope, since $L - 1 < B/128$ and
-$256^{L-1} 256^{-i} \ge 1$ for $0 \le i \le L - 1$,
-\[
-E_B = 2\sum_{i=0}^{L-1}\binom{2B}{i}
-\le 2\cdot 256^{L-1}\sum_{i=0}^{2B}\binom{2B}{i} 256^{-i}
-= 2\cdot 256^{L-1}\!\left(\frac{257}{256}\right)^{2B}
+For the non-asymptotic envelope, since $L_{\mathrm{win}} - 1 < B/128$ and
+$256^{L_{\mathrm{win}}-1} 256^{-i} \ge 1$ for
+$0 \le i \le L_{\mathrm{win}} - 1$,
+\begin{align*}
+E_B &= 2\sum_{i=0}^{L_{\mathrm{win}}-1}\binom{2B}{i}
+\le 2\cdot 256^{L_{\mathrm{win}}-1}\sum_{i=0}^{2B}\binom{2B}{i} 256^{-i} \\
+&= 2\cdot 256^{L_{\mathrm{win}}-1}\!\left(\frac{257}{256}\right)^{2B}
 < 2\cdot 2^{B/16}\cdot 4^{B/128} = 2\cdot 2^{5B/64},
-\]
+\end{align*}
 using the exact integer inequality $257^{256} < 4\cdot 256^{256}$. This
 envelope satisfies $2\cdot 2^{5B/64} < 2^{B/8}$ iff $64 + 5B < 8B$, i.e.,
 $B \ge 22$. Under $k = \lfloor (n - g)/(2w(2\lambda+2))\rfloor$,
@@ -1289,22 +1365,22 @@ from a uniform random permutation $\pi$ of all $n$ positions induces a
 uniform random permutation $\tilde{\pi}$ of the $n - 1$ free positions
 $\{0,\dots,n-2\}$. Using public randomness independent of $\pi$, $\rho$,
 and $U$, we sample random cut positions as follows (defining a cut at
-$M = 0$ as cutting before the first free bit, so $L = \varnothing$ and
-$R = \{0,\dots,n-2\}$, and cutting at $M \ge 1$ immediately after the
-$M$-th free bit, leaving the fixed leading bit deterministic on both
-sides):
+$M_{\mathrm{cut}} = 0$ on pass $j$ as cutting before the first free bit,
+so $L_j = \varnothing$ and $R_j = \{0,\dots,n-2\}$, and cutting at
+$M_{\mathrm{cut}} \ge 1$ immediately after the $M_{\mathrm{cut}}$-th free
+bit, leaving the fixed leading bit deterministic on both sides):
 \begin{itemize}\setlength{\itemsep}{1pt}
 \item \emph{Reused permutation ($p = 1/2$):} Draw \emph{one} public
-random cut $M \sim \mathrm{Bin}(n-1, 1/2)$ (independent of $\pi$, $\rho$,
-and $U$) and apply that same cut on every pass $1,\dots,t$. Then
-$A = \{\tilde{\pi}(1),\dots,\tilde{\pi}(M)\}$ and
-$B' = \{\tilde{\pi}(M+1),\dots,\tilde{\pi}(n-1)\}$ are complementary
-subsets of $\{0,\dots,n-2\}$ whose indicators each follow the exact i.i.d.\
-$\mathrm{Bernoulli}(1/2)$ product law across positions.
+random cut $M_{\mathrm{cut}} \sim \mathrm{Bin}(n-1, 1/2)$ (independent of
+$\pi$, $\rho$, and $U$) and apply that same cut on every pass $1,\dots,t$.
+Then $A = \{\tilde{\pi}(1),\dots,\tilde{\pi}(M_{\mathrm{cut}})\}$ and
+$B' = \{\tilde{\pi}(M_{\mathrm{cut}}+1),\dots,\tilde{\pi}(n-1)\}$ are
+complementary subsets of $\{0,\dots,n-2\}$ whose indicators each follow
+the exact i.i.d.\ $\mathrm{Bernoulli}(1/2)$ product law across positions.
 \item \emph{Fresh independent permutations ($p = 2^{-t}$):} Draw $t$
 independent uniform permutations $\pi_1,\dots,\pi_t$ and $t$ independent
-public random cuts $M_1,\dots,M_t \sim \mathrm{Bin}(n-1, 1/2)$
-(independent of $\pi$, $\rho$, and $U$). Then
+public random cuts $M_{\mathrm{cut},1},\dots,M_{\mathrm{cut},t} \sim
+\mathrm{Bin}(n-1, 1/2)$ (independent of $\pi$, $\rho$, and $U$). Then
 $A = \bigcap_{j=1}^t L_j$ and $B' = \bigcap_{j=1}^t R_j$ each follow the
 exact i.i.d.\ $\mathrm{Bernoulli}(2^{-t})$ product law across
 $\{0,\dots,n-2\}$ (with all remaining free bits revealed publicly).
@@ -1351,7 +1427,8 @@ $\log_2 w_{\mathrm{rnd}} = O(t) = o(B)$).
 For deterministic scattered streaming at $T = 32{,}768$ ($\lambda = 15$),
 $k = 32$, $g = 2$, \texttt{verify.py} certifies the exact parameter budget:
 $J = 3{,}030$, $s = 94$, $B = 1{,}024$, $w = 12{,}288$,
-$L = 8$, exact contraction exponent $wL/(g4^g) = 3{,}072 = 3B$,
+$L_{\mathrm{win}} = 8$, exact contraction exponent
+$w L_{\mathrm{win}}/(g4^g) = 3{,}072 = 3B$,
 $E_B \le 2\cdot 2^{80}$, $w E_B < 2^{128}$, and
 $188^{32} > 4(2 + 2^{128})2^{100}$; instantiating the concrete bit length
 $n = 2Bw + g = 25{,}165{,}826$ ($H = 2^{n-1}$) certifies the exponent
@@ -1441,24 +1518,27 @@ increases degree).
 
 \begin{lemma}[Carry-free modular-inverse projection, $\MAJ$ barrier, symmetric polynomials, and Lucas prime-power gates]\label{lem:circuit-tools}
 For any integer $n \ge 2$ and threshold $T = T(n) \ge 2$ (with
-$\lambda = \lceil\log_2 T\rceil$, $D = 4T^2$, $H = 2^{n-1}$), fix
-$h := \lfloor 3n/4\rfloor$, $d_{\mathrm{blk}} := 2\lambda + 2$, let
-$m \ge 1$ be the largest odd integer
-$\le \lfloor (n - 1 - h)/d_{\mathrm{blk}}\rfloor$, and put
-$h_0 := (m - 1)/2$, $M := (m + 1)/2$, and
-$\eta_{\mathrm{proj}} := T^{-1} + 2D\sqrt{2H}/2^h$.
+$\lambda = \lceil\log_2 T\rceil$, $D = 4T^2$, $H = 2^{n-1}$) satisfying
+$n - 1 - \lfloor 3n/4\rfloor \ge 2\lambda + 2$, fix
+$h_{\mathrm{proj}} := \lfloor 3n/4\rfloor$,
+$d_{\mathrm{blk}} := 2\lambda + 2$, let $m \ge 1$ be the largest odd
+integer $\le \lfloor (n - 1 - h_{\mathrm{proj}})/d_{\mathrm{blk}}\rfloor$,
+and put $h_0 := (m - 1)/2$, $M_{\mathrm{maj}} := (m + 1)/2$, and
+$\eta_{\mathrm{proj}} := T^{-1} + 2D\sqrt{2H}/2^{h_{\mathrm{proj}}}$.
 \begin{enumerate}\setlength{\itemsep}{2pt}
 \item \emph{Carry-free modular-inverse projection.} For any prime
 $p \in \mathcal{P}$ (so $p^2 \le D \le 2^{d_{\mathrm{blk}}}$), set
-$a_i := h + i d_{\mathrm{blk}}$ and $c_i := 2^{-a_i} \bmod p^2 \in [1, p^2 - 1]$
-for $0 \le i < m$. Then for every $x \in \{0,1\}^m$ and $l \in [0, 2^h)$,
-the integer $N(x,l) := H + l + \sum_{i=0}^{m-1} x_i c_i 2^{a_i} \in [H, 2H)$
+$a_i := h_{\mathrm{proj}} + i d_{\mathrm{blk}}$ and
+$c_i := 2^{-a_i} \bmod p^2 \in [1, p^2 - 1]$ for $0 \le i < m$. Then for
+every $x \in \{0,1\}^m$ and $l \in [0, 2^{h_{\mathrm{proj}}})$, the
+integer $N(x,l) := H + l + \sum_{i=0}^{m-1} x_i c_i 2^{a_i} \in [H, 2H)$
 is carry-free across blocks and satisfies
-$N(x,l) \equiv H + l + |x| \pmod{p^2}$. Choosing $l \in [0, 2^h)$ uniformly
-conditioned on $H + l \equiv -w \pmod{p^2}$ (for any $w \in \{0,\dots,m\}$)
-makes $p^2 \mid N(x,l)$ iff $|x| = w$ (when $m < p^2$), while unselected
-prime squares $q > T$ ($q \neq p$) divide $N(x,l)$ with probability at
-most $\eta_{\mathrm{proj}}$ for every fixed $x \in \{0,1\}^m$.
+$N(x,l) \equiv H + l + |x| \pmod{p^2}$. Choosing
+$l \in [0, 2^{h_{\mathrm{proj}}})$ uniformly conditioned on
+$H + l \equiv -w \pmod{p^2}$ (for any $w \in \{0,\dots,m\}$) makes
+$p^2 \mid N(x,l)$ iff $|x| = w$ (when $m < p^2$), while unselected prime
+squares $q > T$ ($q \neq p$) divide $N(x,l)$ with probability at most
+$\eta_{\mathrm{proj}}$ for every fixed $x \in \{0,1\}^m$.
 \item \emph{Central-binomial $\MAJ$ barrier and direct degree bounds.}
 Let $\F$ be any field, $P\colon\{0,1\}^m \to \F$ have degree $d \le h_0$,
 and $\mathcal{E} := \{x \in \{0,1\}^m : P(x) \neq \MAJ_m(x)\}$. Then
@@ -1467,9 +1547,10 @@ $d \le \sqrt{m}/4$ forces $2^{-m}|\mathcal{E}| \ge 1/4$. Consequently,
 in the standing regime $\log n = o(\lambda)$, $\lambda = o(n)$, for any
 fixed prime $q$ and all sufficiently large $n$ (in particular, the
 probabilistic-degree bound holds at any finite $n$ satisfying
-$M(\eta_{\mathrm{proj}} + \frac{1}{64(m+1)}) < 1/4$), the $1/3$-error
-$\F_q$-probabilistic degree and exact degree over any field $\F$ of
-original $g_{>T}$ satisfy
+$n - 1 - \lfloor 3n/4\rfloor \ge 2\lambda + 2$ and
+$M_{\mathrm{maj}}(\eta_{\mathrm{proj}} + \frac{1}{64(m+1)}) < 1/4$), the
+$1/3$-error $\F_q$-probabilistic degree and exact degree over any field
+$\F$ of original $g_{>T}$ satisfy
 \begin{equation}\label{eq:direct-deg}
 \pdeg_{1/3,\F_q}(g_{>T}) > \frac{\sqrt{m}}{384(q-1)\bitlen(m+1)},
 \qquad
@@ -1480,10 +1561,11 @@ $\lambda = O(\sqrt{n})$, including the flagship regime
 $\lambda = \Theta(n^{1/3})$).
 \item \emph{Explicit-constant symmetric probabilistic polynomial construction.}
 Over \emph{every} field $\F$ (of any characteristic), every symmetric
-Boolean function $g(|X|)$ on $R \ge 1$ Boolean inputs admits a
-probabilistic $\F$-polynomial of degree at most $768\sqrt{R}$ and
-pointwise error strictly less than $1/128$ (in fact $< 1/192$; matching
-the asymptotic $O(\sqrt{R})$ scaling of~\cite{aw15,stv21} with explicit
+Boolean function $g(|X|)$ on $N_{\mathrm{sym}} \ge 1$ Boolean inputs
+admits a probabilistic $\F$-polynomial of degree at most
+$768\sqrt{N_{\mathrm{sym}}}$ and pointwise error strictly less than
+$1/128$ (in fact $< 1/192$; matching the asymptotic
+$O(\sqrt{N_{\mathrm{sym}}})$ scaling of~\cite{aw15,stv21} with explicit
 constants).
 \item \emph{Lucas prime-power gate identity.} For every prime $q$,
 exponent $e \ge 1$, and Hamming weight $w = \sum_{j=1}^u x_j$,
@@ -1500,13 +1582,14 @@ most $(q-1)\sum_{i=0}^{e-1} q^i = q^e - 1$.
 \begin{proof}
 For~(1), because $0 \le c_i < p^2 \le 2^{d_{\mathrm{blk}}}$, the terms
 $x_i c_i 2^{a_i}$ occupy disjoint $d_{\mathrm{blk}}$-bit fields strictly
-between $2^h$ and $2^{n-1} = H$, so no carries occur and
+between $2^{h_{\mathrm{proj}}}$ and $2^{n-1} = H$, so no carries occur and
 $N(x,l) \equiv H + l + \sum_i x_i c_i 2^{a_i} \equiv H + l + |x| \pmod{p^2}$.
 Conditioned on any $x \in \{0,1\}^m$, $l$ varies over an arithmetic
-progression of step $p^2$ in $[0, 2^h)$, so for every prime $q > T$ with
-$q \neq p$ ($\gcd(q^2, p^2) = 1$),
-$\Prb_l[q^2 \mid N(x,l)] \le q^{-2} + 2p^2 / 2^h$; summing over
-$T < q \le \sqrt{2H}$ yields $\le T^{-1} + 2D\sqrt{2H}/2^h = \eta_{\mathrm{proj}}$.
+progression of step $p^2$ in $[0, 2^{h_{\mathrm{proj}}})$, so for every
+prime $q > T$ with $q \neq p$ ($\gcd(q^2, p^2) = 1$),
+$\Prb_l[q^2 \mid N(x,l)] \le q^{-2} + 2p^2 / 2^{h_{\mathrm{proj}}}$;
+summing over $T < q \le \sqrt{2H}$ yields
+$\le T^{-1} + 2D\sqrt{2H}/2^{h_{\mathrm{proj}}} = \eta_{\mathrm{proj}}$.
 
 For~(2), let $V_r$ denote the space of multilinear polynomials over $\F$
 of degree at most $r$ on $\{0,1\}^m$, and split $\{0,1\}^m$ into
@@ -1514,16 +1597,17 @@ $H_- := \{x : |x| \le h_0\}$ and $H_+ := \{x : |x| \ge h_0 + 1\}$. Define
 the linear map $\Psi\colon V_{h_0 - d} \to \F^{\mathcal{E}}$ by
 $(\Psi Q)(x) := Q(x) P(x)$ for $x \in \mathcal{E} \cap H_-$ and
 $(\Psi Q)(x) := Q(x)$ for $x \in \mathcal{E} \cap H_+$. If
-$Q \in \ker \Psi$, let $R$ be the Boolean multilinearization of $Q \cdot P$
-(reducing modulo $x_i^2 - x_i$, which preserves evaluations on $\{0,1\}^m$
-and degree $\le (h_0 - d) + d = h_0$). Then $R$ vanishes both on
-$H_- \setminus \mathcal{E}$ (where $P = \MAJ_m = 0$) and on
-$\mathcal{E} \cap H_-$ (since $\Psi Q = 0$), hence on all of $H_-$. Any
-nonzero multilinear polynomial of degree $\le h_0$ takes a nonzero value
-at the indicator vector $1_S \in H_-$ of a minimal-support monomial $S$
-in its expansion; therefore $R \equiv 0$ on $\{0,1\}^m$. It follows that
-$Q$ vanishes on $H_+ \setminus \mathcal{E}$ (where $P = \MAJ_m = 1$) as
-well as on $\mathcal{E} \cap H_+$, hence on all of $H_+$. Substituting
+$Q \in \ker \Psi$, let $F_{\mathrm{ml}}$ be the Boolean multilinearization
+of $Q \cdot P$ (reducing modulo $x_i^2 - x_i$, which preserves evaluations
+on $\{0,1\}^m$ and degree $\le (h_0 - d) + d = h_0$). Then
+$F_{\mathrm{ml}}$ vanishes both on $H_- \setminus \mathcal{E}$ (where
+$P = \MAJ_m = 0$) and on $\mathcal{E} \cap H_-$ (since $\Psi Q = 0$),
+hence on all of $H_-$. Any nonzero multilinear polynomial of degree
+$\le h_0$ takes a nonzero value at the indicator vector $1_S \in H_-$ of a
+minimal-support monomial $S$ in its expansion; therefore
+$F_{\mathrm{ml}} \equiv 0$ on $\{0,1\}^m$. It follows that $Q$ vanishes on
+$H_+ \setminus \mathcal{E}$ (where $P = \MAJ_m = 1$) as well as on
+$\mathcal{E} \cap H_+$, hence on all of $H_+$. Substituting
 $y_i := 1 - x_i$ yields a multilinear polynomial
 $\widetilde{Q}(y) := Q(\mathbf{1} - y)$ of degree $\le h_0 - d \le h_0$
 vanishing on $\{y : |y| \le m - (h_0 + 1) = h_0\}$, forcing
@@ -1548,42 +1632,53 @@ so for every $d \le \sqrt{m}/4$,
 \le d\cdot 2^{-m}\binom{m}{h_0} < \frac{\sqrt{m}}{4}\cdot\frac{1}{\sqrt{m}} = \frac{1}{4},
 \]
 giving $2^{-m}|\mathcal{E}| \ge 1/4$.
-To transfer to $g_{>T}$, represent $\MAJ_m(x) = \sum_{w = M}^{m} \mathbf{1}[|x|=w]$
-over $\F_q$ (valid in every characteristic because the indicators
-$\mathbf{1}[|x|=w]$ are pairwise disjoint, so at most one summand is $1$).
-For each $w \in \{M,\dots,m\}$, draw an independent carry-free offset $l_w$
-targeting $p^2 \mid N(x,l_w) \iff |x|=w$. Given a $1/3$-error probabilistic
-$\F_q$-polynomial of degree $d_0$ for $g_{>T}$, set $r := 96\bitlen(m+1)$
-and $r_0 := r - 1$ (odd; note $m \ge 1 \implies \bitlen(m+1) \ge 2$ and
-$r_0 \ge 95\bitlen(m+1)$), Booleanize each of $r_0$ independent copies via
+To transfer to $g_{>T}$, first observe that the finite hypothesis
+$M_{\mathrm{maj}}(\eta_{\mathrm{proj}} + \frac{1}{64(m+1)}) < 1/4$
+(and likewise $M_{\mathrm{maj}}\eta_{\mathrm{proj}} < 1/4$ for large $n$
+in the standing regime) forces
+$M_{\mathrm{maj}}/T \le M_{\mathrm{maj}}\eta_{\mathrm{proj}} < 1/4$,
+whence $m < 2M_{\mathrm{maj}} < T/2 < T < p^2$ for every prime
+$p \in \mathcal{P}$ (nonempty for all $T \ge 2$ by Bertrand's postulate),
+discharging~(1)'s prerequisite $m < p^2$. Represent
+$\MAJ_m(x) = \sum_{w = M_{\mathrm{maj}}}^{m} \mathbf{1}[|x|=w]$ over $\F_q$
+(valid in every characteristic because the indicators $\mathbf{1}[|x|=w]$
+are pairwise disjoint, so at most one summand is $1$). For each
+$w \in \{M_{\mathrm{maj}},\dots,m\}$, draw an independent carry-free
+offset $l_w$ targeting $p^2 \mid N(x,l_w) \iff |x|=w$. Given a
+$1/3$-error probabilistic $\F_q$-polynomial of degree $d_0$ for $g_{>T}$,
+set $r := 96\bitlen(m+1)$ and $r_0 := r - 1$ (odd; note
+$m \ge 1 \implies \bitlen(m+1) \ge 2$ and $r_0 \ge 95\bitlen(m+1)$),
+Booleanize each of $r_0$ independent copies via
 $B_q(y) := 1 - (y-1)^{q-1} \in \{0,1\}\subseteq \F_q$, and compose with
-exact multilinear $\MAJ_{r_0}$ of degree at most $r_0$. By Hoeffding's inequality,
-the amplified per-slice error is at most
+exact multilinear $\MAJ_{r_0}$ of degree at most $r_0$. By Hoeffding's
+inequality, the amplified per-slice error is at most
 $\exp(-r_0/18) < \frac{1}{64(m+1)}$ at degree
-$D_{\mathrm{tot}} \le r_0(q-1)d_0 < r(q-1)d_0$. Summing over the $M$
-slices gives a randomized $\F_q$-polynomial for $\MAJ_m$ of degree
-$D_{\mathrm{tot}}$ with expected disagreement fraction at most
-$M(\eta_{\mathrm{proj}} + \frac{1}{64(m+1)}) < 1/4$. Fixing the coins
-yields a deterministic polynomial with $2^{-m}|\mathcal{E}| < 1/4$,
-forcing $D_{\mathrm{tot}} > \sqrt{m}/4$, which yields the first bound
-in~\eqref{eq:direct-deg} ($4 \cdot 96 = 384$). For exact degree
-$d = \deg_\F(g_{>T})$, no amplification is needed: if $Q$ is an exact
-degree-$d$ $\F$-polynomial computing $g_{>T}$, drawing independent random
-offsets $\mathbf{l} = (l_M,\dots,l_m)$ defines a random degree-$\le d$
-polynomial $P_{\mathbf{l}}(x) := \sum_{w=M}^m Q(N(x, l_w))$ whose
+$D_{\mathrm{tot}} \le r_0(q-1)d_0 < r(q-1)d_0$. Summing over the
+$M_{\mathrm{maj}}$ slices gives a randomized $\F_q$-polynomial for
+$\MAJ_m$ of degree $D_{\mathrm{tot}}$ with expected disagreement fraction
+at most $M_{\mathrm{maj}}(\eta_{\mathrm{proj}} + \frac{1}{64(m+1)}) < 1/4$.
+Fixing the coins yields a deterministic polynomial with
+$2^{-m}|\mathcal{E}| < 1/4$, forcing $D_{\mathrm{tot}} > \sqrt{m}/4$,
+which yields the first bound in~\eqref{eq:direct-deg} ($4 \cdot 96 = 384$).
+For exact degree $d = \deg_\F(g_{>T})$, no amplification is needed: if $Q$
+is an exact degree-$d$ $\F$-polynomial computing $g_{>T}$, drawing
+independent random offsets $\mathbf{l} = (l_{M_{\mathrm{maj}}},\dots,l_m)$
+defines a random degree-$\le d$ polynomial
+$P_{\mathbf{l}}(x) := \sum_{w=M_{\mathrm{maj}}}^m Q(N(x, l_w))$ whose
 expected disagreement fraction satisfies
-$\E_{\mathbf{l}}\Prb_x[P_{\mathbf{l}}(x) \neq \MAJ_m(x)] \le M\eta_{\mathrm{proj}}$.
-By averaging, there exists a deterministic offset family $\mathbf{l}^*$
-attaining actual disagreement fraction
+$\E_{\mathbf{l}}\Prb_x[P_{\mathbf{l}}(x) \neq \MAJ_m(x)]
+\le M_{\mathrm{maj}}\eta_{\mathrm{proj}}$. By averaging, there exists a
+deterministic offset family $\mathbf{l}^*$ attaining actual disagreement
+fraction
 $\varepsilon_{\mathrm{actual}} := \Prb_x[P_{\mathbf{l}^*}(x) \neq \MAJ_m(x)]
-\le M\eta_{\mathrm{proj}} = 2^{-\lambda + O(\log n)}$. For $d \le h_0/4$,
-since $1 - u \ge e^{-2u}$ on $[0, 1/2]$ and
+\le M_{\mathrm{maj}}\eta_{\mathrm{proj}} = 2^{-\lambda + O(\log n)}$.
+For $d \le h_0/4$, since $1 - u \ge e^{-2u}$ on $[0, 1/2]$ and
 $2^{-m}\binom{m}{h_0} \ge (m+1)^{-1}$,
 \[
 \frac{1}{m+1}\exp\!\left(-\frac{4d^2}{h_0}\right)
 \le 2^{-m}\binom{m}{h_0}\prod_{i=0}^{d-1}\!\left(1 - \frac{2i+2}{h_0+i+2}\right)
 = 2^{-m}\binom{m}{h_0 - d}
-\le 2^{-m}|\mathcal{E}| \le M\eta_{\mathrm{proj}}.
+\le 2^{-m}|\mathcal{E}| \le M_{\mathrm{maj}}\eta_{\mathrm{proj}}.
 \]
 Because $\log n = o(\lambda)$, taking logarithms yields
 $d = \Omega(\min\{m, \sqrt{m\lambda}\})$.
@@ -1605,15 +1700,16 @@ such that $C(X) := \sum_{j=0}^{K-1} c_j E_j(X) \in \F[X_1,\dots,X_N]$
 $X \in \{0,1\}^N$ with $|X| \in \{a,\dots,a+K-1\}$.
 
 Now generate a \emph{single} cutoff-independent random sample chain
-$Y^{(0)} := X \to Y^{(1)} \to \dots \to Y^{(d)}$ of sizes $N_0 := R$ and
-$N_{i+1} := \lfloor N_i / 64\rfloor$ while $N_i \ge 64$, stopping at the
-first index $d \ge 0$ with $1 \le N_d < 64$: given $Y^{(i)} \in \{0,1\}^{N_i}$,
-draw $Y^{(i+1)} \in \{0,1\}^{N_{i+1}}$ by sampling $N_{i+1}$ coordinates
-of $Y^{(i)}$ i.i.d.\ uniformly \emph{with replacement}. Note that for
-every integer $N \ge 64$, writing $N = 64 s + r_{\mathrm{rem}}$ with
-$s = \lfloor N/64\rfloor \ge 1$ and $0 \le r_{\mathrm{rem}} \le 63$ gives
-$s \le N/64$ and $N \le 64s + 63s = 127s$. At each level $0 \le i < d$,
-put $a_i := 8 \cdot 2^i$, $\gamma_i := a_i / \sqrt{N_{i+1}}$,
+$Y^{(0)} := X \to Y^{(1)} \to \dots \to Y^{(d)}$ of sizes
+$N_0 := N_{\mathrm{sym}}$ and $N_{i+1} := \lfloor N_i / 64\rfloor$ while
+$N_i \ge 64$, stopping at the first index $d \ge 0$ with $1 \le N_d < 64$:
+given $Y^{(i)} \in \{0,1\}^{N_i}$, draw $Y^{(i+1)} \in \{0,1\}^{N_{i+1}}$
+by sampling $N_{i+1}$ coordinates of $Y^{(i)}$ i.i.d.\ uniformly
+\emph{with replacement}. Note that for every integer $N \ge 64$, writing
+$N = 64 s + r_{\mathrm{rem}}$ with $s = \lfloor N/64\rfloor \ge 1$ and
+$0 \le r_{\mathrm{rem}} \le 63$ gives $s \le N/64$ and
+$N \le 64s + 63s = 127s$. At each level $0 \le i < d$, put
+$a_i := 8 \cdot 2^i$, $\gamma_i := a_i / \sqrt{N_{i+1}}$,
 $p_i := |Y^{(i)}|/N_i$, and $\hat{p}_i := |Y^{(i+1)}|/N_{i+1}$.
 Conditioned on $Y^{(i)}$, $|Y^{(i+1)}| \sim \mathrm{Bin}(N_{i+1}, p_i)$,
 so $\operatorname{Var}(\hat{p}_i \mid Y^{(i)}) = p_i(1-p_i)/N_{i+1} \le 1/(4 N_{i+1})$,
@@ -1634,26 +1730,33 @@ cutoff $w \in \R$ by downward induction on $i = d, d-1, \dots, 0$:
 \item At the base level $i = d$ ($1 \le N_d < 64$), let $P_{N_d, d, w}(Y^{(d)})$
 be the exact multilinear polynomial of $\mathbf{1}[|Y^{(d)}| \ge w N_d]$
 on $\{0,1\}^{N_d}$, which has degree at most $N_d < 8\sqrt{N_d} \le 768\cdot 2^d\sqrt{N_d}$.
-\item At level $i < d$, set $L := P_{N_{i+1}, i+1, w + \gamma_i}(Y^{(i+1)})$
-and $U := P_{N_{i+1}, i+1, w - \gamma_i}(Y^{(i+1)})$ (substituting the
-with-replacement coordinate map $Y^{(i+1)}_t = Y^{(i)}_{j_t}$ and
-multilinearizing modulo $(Y^{(i)}_u)^2 - Y^{(i)}_u$, which never increases
-degree). Let $I_w^{\mathrm{cl}} := \{m \in \Z \cap [0, N_i] : N_i(w - 2\gamma_i) < m < N_i(w + 2\gamma_i)\}$.
+\item At level $i < d$, set
+$P_{\mathrm{lo}} := P_{N_{i+1}, i+1, w + \gamma_i}(Y^{(i+1)})$ and
+$P_{\mathrm{hi}} := P_{N_{i+1}, i+1, w - \gamma_i}(Y^{(i+1)})$
+(substituting the with-replacement coordinate map
+$Y^{(i+1)}_t = Y^{(i)}_{j_t}$ and multilinearizing modulo
+$(Y^{(i)}_u)^2 - Y^{(i)}_u$, which never increases degree). Let
+$I_w^{\mathrm{cl}} := \{u \in \Z \cap [0, N_i] : N_i(w - 2\gamma_i) < u < N_i(w + 2\gamma_i)\}$.
 If $I_w^{\mathrm{cl}} = \varnothing$ set $C_w := 0$; otherwise write
 $I_w^{\mathrm{cl}} = \{a_w,\dots,b_w\}$ ($K := b_w - a_w + 1$) and let
 $C_w(Y^{(i)}) \in \F[Y^{(i)}]$ be the exact integer-interpolated polynomial
 of degree $\le K - 1 = b_w - a_w < 4 N_i \gamma_i$ matching
 $\mathbf{1}[|Y^{(i)}| \ge w N_i]$ on $I_w^{\mathrm{cl}}$. Define
-$P_{N_i, i, w}(Y^{(i)}) := L + (U - L) C_w(Y^{(i)})$ (multilinearized).
+$P_{N_i, i, w}(Y^{(i)}) := P_{\mathrm{lo}} + (P_{\mathrm{hi}} - P_{\mathrm{lo}}) C_w(Y^{(i)})$
+(multilinearized).
 \end{itemize}
 On the good event $\mathcal{G}$, downward induction shows
 $P_{N_i, i, w}(Y^{(i)}) = \mathbf{1}[p_i \ge w]$ simultaneously for every
 $w \in \R$: at level $i$, if $\hat{p}_i \ge w + \gamma_i$, then
-$|\hat{p}_i - p_i| < \gamma_i$ forces $p_i > w$ while $L = U = 1$, giving
-$1$; if $\hat{p}_i < w - \gamma_i$, then $p_i < w$ while $L = U = 0$,
-giving $0$; and if $w - \gamma_i \le \hat{p}_i < w + \gamma_i$, then
-$L = 0, U = 1$ while $w - 2\gamma_i < p_i < w + 2\gamma_i$ forces
-$|Y^{(i)}| \in I_w^{\mathrm{cl}}$, so $L + (U - L) C_w = C_w(Y^{(i)})
+$|\hat{p}_i - p_i| < \gamma_i$ forces $p_i > w$ while
+$P_{\mathrm{lo}} = P_{\mathrm{hi}} = 1$, giving $1$; if
+$\hat{p}_i < w - \gamma_i$, then $p_i < w$ while
+$P_{\mathrm{lo}} = P_{\mathrm{hi}} = 0$, giving $0$; and if
+$w - \gamma_i \le \hat{p}_i < w + \gamma_i$, then
+$P_{\mathrm{lo}} = 0, P_{\mathrm{hi}} = 1$ while
+$w - 2\gamma_i < p_i < w + 2\gamma_i$ forces
+$|Y^{(i)}| \in I_w^{\mathrm{cl}}$, so
+$P_{\mathrm{lo}} + (P_{\mathrm{hi}} - P_{\mathrm{lo}}) C_w = C_w(Y^{(i)})
 = \mathbf{1}[|Y^{(i)}| \ge w N_i]$.
 For the degree bound, since $N_i \le 127 N_{i+1}$ and $127 < 144 = 12^2$,
 \[
@@ -1667,12 +1770,15 @@ and $\sqrt{N_{i+1}} \le \sqrt{N_i}/8$),
 \le 768 \cdot 2^{i+1}\cdot\frac{\sqrt{N_i}}{8} + 384 \cdot 2^i \sqrt{N_i}
 = 576 \cdot 2^i \sqrt{N_i} \le 768 \cdot 2^i \sqrt{N_i}.
 \]
-Finally, for any symmetric Boolean function $g\colon\{0,\dots,R\}\to\{0,1\}$,
-write $g(|X|) = g(0) + \sum_{k=1}^R (g(k) - g(k-1))\,\mathbf{1}[|X| \ge k]$
-and set $Q_g(X) := g(0) + \sum_{k=1}^R (g(k) - g(k-1))\,P_{R, 0, k/R}(X)$
-using the \emph{same} sample chain for all $k = 1,\dots,R$. Then
-$\deg(Q_g) \le 768\sqrt{R}$, and on $\mathcal{G}$ (probability $> 1 - 1/192 > 1 - 1/128$)
-we have $Q_g(X) = g(|X|)$ identically.
+Finally, for any symmetric Boolean function
+$g\colon\{0,\dots,N_{\mathrm{sym}}\}\to\{0,1\}$, write
+$g(|X|) = g(0) + \sum_{k=1}^{N_{\mathrm{sym}}} (g(k) - g(k-1))\,\mathbf{1}[|X| \ge k]$
+and set
+$Q_g(X) := g(0) + \sum_{k=1}^{N_{\mathrm{sym}}} (g(k) - g(k-1))\,P_{N_{\mathrm{sym}}, 0, k/N_{\mathrm{sym}}}(X)$
+using the \emph{same} sample chain for all $k = 1,\dots,N_{\mathrm{sym}}$.
+Then $\deg(Q_g) \le 768\sqrt{N_{\mathrm{sym}}}$, and on $\mathcal{G}$
+(probability $> 1 - 1/192 > 1 - 1/128$) we have $Q_g(X) = g(|X|)$
+identically.
 
 For~(4), by Lucas's theorem, $E_{q^i}(x) = \binom{w}{q^i} \bmod q$ equals
 the $i$-th base-$q$ digit of $w$; by Fermat's little theorem over $\F_q$,
@@ -1682,10 +1788,12 @@ of $w$ all vanish, i.e., $q^e \mid w$.
 \end{proof}
 
 \begin{theorem}[{Multiplicative weight-product $\THR \circ \PTF \circ \AC^0[q^e]$ lower bound on original $g_{>T}$}]\label{thm:thr-ptf}
-For any integer $n \ge 2$, any threshold $T = T(n) \ge 2$, and the
-corresponding finite projection parameters $h, d_{\mathrm{blk}}, m \ge 1$
-(odd), $M = (m+1)/2$, and $\eta_{\mathrm{proj}}$ of
-Lemma~\ref{lem:circuit-tools}, fix a prime $q$ and integers
+For any integer $n \ge 2$ and threshold $T = T(n) \ge 2$ satisfying
+$n - 1 - \lfloor 3n/4\rfloor \ge 2\lambda + 2$, let
+$h_{\mathrm{proj}}, d_{\mathrm{blk}}, m \ge 1$ (odd),
+$M_{\mathrm{maj}} = (m+1)/2$, and $\eta_{\mathrm{proj}}$ be the
+corresponding finite projection parameters of
+Lemma~\ref{lem:circuit-tools}, and fix a prime $q$ and integers
 $k_0, e_0, d_0, f \ge 1$. Consider any exact representation of original
 $g_{>T}$ as $\THR_{A_{\mathrm{top}}} \circ \PTF_{k_0, A_{\mathrm{mid}}} \circ \mathcal{C}$,
 where:
@@ -1717,11 +1825,12 @@ assumption on $T(n)$, such a representation of original $g_{>T}$ is
 impossible whenever \textbf{both}
 \begin{equation}\label{eq:wp-both}
 D_\ell < m \qquad \text{and} \qquad
-M\!\left(\eta_{\mathrm{proj}} + \frac{1}{64(m+1)}\right) < \frac{1}{4}.
+M_{\mathrm{maj}}\!\left(\eta_{\mathrm{proj}} + \frac{1}{64(m+1)}\right) < \frac{1}{4}.
 \end{equation}
 \item \emph{Asymptotic stretched-exponential lower bound.} In the standing
-regime $\log n = o(\lambda)$, $\lambda = o(n)$ (where the second condition
-in~\eqref{eq:wp-both} holds automatically as $\frac{1}{128} + o(1) < \frac{1}{4}$),
+regime $\log n = o(\lambda)$, $\lambda = o(n)$ (where both
+$n - 1 - \lfloor 3n/4\rfloor \ge 2\lambda + 2$ and the second condition
+in~\eqref{eq:wp-both} hold automatically as $\frac{1}{128} + o(1) < \frac{1}{4}$),
 for any fixed $q, k_0, e_0, f, d_0$, any $1 \le A_{\mathrm{mid}} \le m^\alpha$
 and $1 \le A_{\mathrm{top}} \le m^\tau$ with $\alpha + \tau < 1$, and
 polynomially many middle gates $b = m^{O(1)}$ (indeed $b \le A_{\mathrm{top}}$
@@ -1779,22 +1888,21 @@ and total pointwise error at most $\frac{1}{128b} + \frac{1}{128} + \frac{1}{128
 \le \frac{3}{128} < \frac{1}{3}$ (with outputs unconditionally in $\{0,1\} \subseteq \F_q$).
 Applying the outer odd $r_0$-copy majority amplification ($r_0 := r - 1$,
 which needs no extra Booleanization factor because the single-copy output
-is already unconditionally $\{0,1\}$-valued) and $M$-slice carry-free
-projection of Lemma~\ref{lem:circuit-tools}(1)--(2)---noting that the
-second inequality in~\eqref{eq:wp-both} forces
-$M/T \le M\eta_{\mathrm{proj}} < 1/4$, hence $m < 2M < T/2 < T < p^2$ for
-any prime $p \in \mathcal{P}$ (nonempty for all $T \ge 2$ by Bertrand's
-postulate), discharging Lemma~\ref{lem:circuit-tools}(1)'s $m < p^2$
-hypothesis---yields a deterministic multilinear $\F_q$-polynomial of
-degree $d \le r_0 D_{\mathrm{single}} < r D_{\mathrm{single}}$
-approximating $\MAJ_m$ with disagreement fraction at most
-$M(\eta_{\mathrm{proj}} + \frac{1}{64(m+1)})$. Whenever both inequalities
-in~\eqref{eq:wp-both} hold, we have $16 d^2 \le D_\ell < m$ (so
-$d < \sqrt{m}/4$) alongside error $< 1/4$, contradicting
-Lemma~\ref{lem:circuit-tools}(2).
+is already unconditionally $\{0,1\}$-valued) and the $M_{\mathrm{maj}}$-slice
+carry-free projection of Lemma~\ref{lem:circuit-tools}(1)--(2) (whose
+prerequisite $m < p^2$ is already discharged from the second inequality
+in~\eqref{eq:wp-both} in the proof of Lemma~\ref{lem:circuit-tools}(2))
+yields a deterministic multilinear $\F_q$-polynomial of degree
+$d \le r_0 D_{\mathrm{single}} < r D_{\mathrm{single}}$ approximating
+$\MAJ_m$ with disagreement fraction at most
+$M_{\mathrm{maj}}(\eta_{\mathrm{proj}} + \frac{1}{64(m+1)})$. Whenever
+both inequalities in~\eqref{eq:wp-both} hold, we have
+$16 d^2 \le D_\ell < m$ (so $d < \sqrt{m}/4$) alongside error $< 1/4$,
+contradicting Lemma~\ref{lem:circuit-tools}(2).
 
-For~(2), in the standing regime $M/(64(m+1)) = 1/128$ identically,
-$M/T = O(n/(\lambda T)) = o(1)$, and $M\cdot 2D\sqrt{2H}/2^h = 2^{-\Omega(n)} = o(1)$,
+For~(2), in the standing regime $M_{\mathrm{maj}}/(64(m+1)) = 1/128$
+identically, $M_{\mathrm{maj}}/T = O(n/(\lambda T)) = o(1)$, and
+$M_{\mathrm{maj}}\cdot 2D\sqrt{2H}/2^{h_{\mathrm{proj}}} = 2^{-\Omega(n)} = o(1)$,
 so the contamination prerequisite in~\eqref{eq:wp-both} holds for all large $n$.
 Notice that the admissibility condition
 $b\cdot 2^\ell \cdot 128^{-(\ell+1)/2} \le 1/128$ is equivalent to
@@ -1809,26 +1917,31 @@ whenever $2d_0\beta + \alpha + \tau < 1$, yielding~\eqref{eq:wp-beta}.
 Notice that \emph{both} conditions in~\eqref{eq:wp-both} are genuinely
 needed by this proof: holding $T = 4$ fixed while increasing $m$
 eventually yields $D_\ell < m$ for fixed architectural constants, yet
-$M\eta_{\mathrm{proj}} \ge M/4$, so the projection transfer cannot be
-invoked. Table~\ref{tab:wp-budgets} records the exact finite degree
-integer budgets of~\eqref{eq:wp-budget} certified in \texttt{verify.py}
-at $k_0 = 2, e_0 = 2, d_0 = 4, f = 6$, parameterizing the block count as
-$m = 2^{h_{\mathrm{bud}}} - 1$ ($h_{\mathrm{bud}}$ distinct from the
-projection shift $h = \lfloor 3n/4\rfloor$) and
+$M_{\mathrm{maj}}\eta_{\mathrm{proj}} \ge M_{\mathrm{maj}}/4$, so the
+projection transfer cannot be invoked. Table~\ref{tab:wp-budgets} records
+the exact finite degree integer budgets of~\eqref{eq:wp-budget} certified
+in \texttt{verify.py} at $k_0 = 2, e_0 = 2, d_0 = 4, f = 6$,
+parameterizing the block count as $m = 2^{h_{\mathrm{bud}}} - 1$
+($h_{\mathrm{bud}}$ distinct from the projection shift
+$h_{\mathrm{proj}} = \lfloor 3n/4\rfloor$) and
 $b = A_{\mathrm{mid}} = A_{\mathrm{top}} = 2^{h_{\mathrm{bud}}/4}$,
 verifying both the actual odd budget $D_\ell$ and the conservative
 envelope $D_{\ell+1}$ ($D_\ell(\ell+1)^2 = D_{\ell+1}\ell^2$). Alongside
 these degree budgets, for both $h_{\mathrm{bud}} \in \{256, 1024\}$
 \texttt{verify.py} constructs explicit compatible projection parameters
-$T = 32 M$, $\lambda = h_{\mathrm{bud}} + 4$, $d_{\mathrm{blk}} = 2\lambda + 2$,
-$n = 4(m d_{\mathrm{blk}} + 1)$, $h = 3n/4$, recovering the exact odd
-block count $m < T^2$, checking the exact integer exponent inequality
-certifying $2D\sqrt{2H}/2^h \le 1/T$, and verifying the total certified
-error $M(\eta_{\mathrm{proj}} + \frac{1}{64(m+1)}) \le 9/128 < 1/4$ for
-the second prerequisite in~\eqref{eq:wp-both} (in addition to an
-end-to-end $N = 16, \gamma = 1/8$ execution of Lemma~\ref{lem:circuit-tools}(3)'s
-integer-interpolated combiner $L + (U - L) C_w$ and telescoping symmetric
-polynomial over $\Z, \F_2, \F_3, \F_5$).
+$T = 32 M_{\mathrm{maj}}$, $\lambda = h_{\mathrm{bud}} + 4$,
+$d_{\mathrm{blk}} = 2\lambda + 2$, $n = 4(m d_{\mathrm{blk}} + 1)$,
+$h_{\mathrm{proj}} = 3n/4$, recovering the exact odd block count
+$m < T^2$, checking the exact integer exponent inequality certifying
+$2D\sqrt{2H}/2^{h_{\mathrm{proj}}} \le 1/T$, and verifying the total
+certified error
+$M_{\mathrm{maj}}(\eta_{\mathrm{proj}} + \frac{1}{64(m+1)}) \le 9/128 < 1/4$
+for the second prerequisite in~\eqref{eq:wp-both} (in addition to a
+single-level Lemma~\ref{lem:circuit-tools}(3) combiner identity check at
+$N = 16, \gamma = 1/8$, verifying
+$P_{\mathrm{lo}} + (P_{\mathrm{hi}} - P_{\mathrm{lo}}) C_w$ with ideal
+indicator bits for $P_{\mathrm{lo}}, P_{\mathrm{hi}}$ and exact
+telescoping over $\Z$).
 
 \begin{table}[t]
 \centering
@@ -1842,7 +1955,7 @@ $256$ & $16$ & $27$ (yes) & $(263,263),\,(275,275),\,(287,287)$ & $0/3$ FAIL & -
 $1024$ & $1024$ & $105$ (yes) & $(686,686),\,(698,698),\,(710,710)$ & $3/3$ PASS & $314$ bits \\
 \bottomrule
 \end{tabular}
-\caption{Exact zero-float integer degree budgets ($D_\ell < m$) for Theorem~\ref{thm:thr-ptf} at $k_0=2, e_0=2, d_0=4, f=6$, $m = 2^{h_{\mathrm{bud}}}-1$, $b=A_{\mathrm{mid}}=A_{\mathrm{top}}=2^{h_{\mathrm{bud}}/4}$, paired in \texttt{verify.py} with compatible parameter instantiations ($T=32M$, $\lambda=h_{\mathrm{bud}}+4$, $n=4(m d_{\mathrm{blk}}+1)$) certifying the contamination prerequisite ($\le 9/128 < 1/4$).}\label{tab:wp-budgets}
+\caption{Exact zero-float integer degree budgets ($D_\ell < m$) for Theorem~\ref{thm:thr-ptf} at $k_0=2, e_0=2, d_0=4, f=6$, $m = 2^{h_{\mathrm{bud}}}-1$, $b=A_{\mathrm{mid}}=A_{\mathrm{top}}=2^{h_{\mathrm{bud}}/4}$, paired in \texttt{verify.py} with compatible parameter instantiations ($T=32M_{\mathrm{maj}}$, $\lambda=h_{\mathrm{bud}}+4$, $n=4(m d_{\mathrm{blk}}+1)$) certifying the contamination prerequisite ($\le 9/128 < 1/4$).}\label{tab:wp-budgets}
 \end{table}
 
 \begin{proposition}[Rational, bias-accounted margin-rounded real, and integer-core+small-tail extensions]\label{prop:hybrid}
@@ -1908,11 +2021,11 @@ $4x - 2 + y \ge 0$ ($I = 4x - 2$, $|I| = 2 > 1 \ge |y|$) evaluates to
 $(0,0,1,1) = x$ on $\{0,1\}^2$.
 \end{remark}
 
-\section{Two Sharp Self-Limiting Proof-Channel Obstructions}
+\section{Two Self-Limiting Proof-Channel Obstructions}
 
-To prevent overclaiming and sharpen the boundary of current techniques, we
-establish two exact self-limiting obstructions showing precisely where the
-signed-CRT unweighted box-norm NOF channel and the inherited
+To prevent overclaiming and clarify the boundaries of current techniques,
+we establish two exact self-limiting obstructions showing precisely where
+the signed-CRT unweighted box-norm NOF channel and the inherited
 exact-degree contamination envelope cease to yield stronger lower bounds.
 
 \subsection{Signed-CRT NOF diagonal-resonance obstruction}
@@ -1921,10 +2034,12 @@ $\ge A$, $N(x_1,\dots,x_d) := H + z + \sum_{r=1}^d 2^{a_r} x_r$. Drawing
 independent uniform pairs $(x_r^{(0)}, x_r^{(1)})$ per block defines the
 additive $d$-cube $N_\omega := N(x_1^{(\omega_1)},\dots,x_d^{(\omega_d)})
 = N_0 + \sum_{r=1}^d \omega_r h_r$ ($\omega \in \{0,1\}^d$,
-$h_r := 2^{a_r}(x_r^{(1)} - x_r^{(0)})$). Put $L := 2^d$. Recall that the
-Babai--Nisan--Szegedy~\cite{bns92} unweighted box-norm discrepancy channel
-bounds $|\E[V\prod_{r=1}^d C_r]|^L \le \mathcal{M}_d^{\mathrm{blocks}}(V) :=
-\E_{x^{(0)},x^{(1)}}\bigl[\prod_{\omega \in \{0,1\}^d} V(N_\omega)\bigr]$
+$h_r := 2^{a_r}(x_r^{(1)} - x_r^{(0)})$). Put $L_{\mathrm{cube}} := 2^d$.
+Recall that the Babai--Nisan--Szegedy~\cite{bns92} unweighted box-norm
+discrepancy channel bounds
+$|\E[V\prod_{r=1}^d C_r]|^{L_{\mathrm{cube}}}
+\le \mathcal{M}_d^{\mathrm{blocks}}(V)
+:= \E_{x^{(0)},x^{(1)}}\bigl[\prod_{\omega \in \{0,1\}^d} V(N_\omega)\bigr]$
 for cylinder intersections $\prod_r C_r \in \{\pm 1\}$; the bound becomes
 completely vacuous once $\mathcal{M}_d^{\mathrm{blocks}}(V) \ge 1$.
 Let $\mathcal{M}_d^{\mathrm{CRT}}(V)$ denote the corresponding complete-CRT
@@ -1933,7 +2048,7 @@ $\Z/Q\Z$ independently across every prime square $Q = p^2$ ($p \in \bigcup_i P_i
 
 \begin{theorem}[Signed-CRT NOF diagonal-resonance obstruction]\label{thm:nof-obs}
 Retain the signed-CRT witness $V$ of Lemma~\ref{lem:signed-crt} and put
-$L := 2^d$.
+$L_{\mathrm{cube}} := 2^d$.
 \begin{enumerate}\setlength{\itemsep}{2pt}
 \item \emph{Linear-character annihilation vs.\ overlapping-XOR failure.}
 For every $d \ge 2$ and every $\theta \in \R/\Z$,
@@ -1945,15 +2060,16 @@ difference $N(0,0) - N(0,1) - N(1,0) + N(1,1) = -2$.
 For any odd integer $Q \ge 3$ and centered indicator
 $f_Q(x) := Q\mathbf{1}[Q \mid x] - 1 = \sum_{a=1}^{Q-1} e(ax/Q)$, the
 complete $\Z/Q\Z$ cube moment $\mathcal{M}_d(f_Q)$ equals the number of
-nonzero-coordinate solutions $a \in (\Z/Q\Z \setminus \{0\})^L$ to the
-$d + 1$ equations $\sum_\omega a_\omega \equiv 0$,
+nonzero-coordinate solutions $a \in (\Z/Q\Z \setminus \{0\})^{L_{\mathrm{cube}}}$
+to the $d + 1$ equations $\sum_\omega a_\omega \equiv 0$,
 $\sum_\omega \omega_r a_\omega \equiv 0 \pmod Q$ ($1 \le r \le d$), and
 satisfies for every $d \ge 2$
 \begin{equation}\label{eq:flow}
-Q^{L - d - 1} - L Q^{L - d - 2} \le \mathcal{M}_d(f_Q) \le Q^{L - d - 1}.
+Q^{L_{\mathrm{cube}} - d - 1} - L_{\mathrm{cube}} Q^{L_{\mathrm{cube}} - d - 2}
+\le \mathcal{M}_d(f_Q) \le Q^{L_{\mathrm{cube}} - d - 1}.
 \end{equation}
 Consequently, for every $d \ge 3$ and every threshold satisfying
-$T^2 \ge 2^{d+1} = 2L$,
+$T^2 \ge 2^{d+1} = 2 L_{\mathrm{cube}}$,
 \begin{equation}\label{eq:crt-grow}
 \mathcal{M}_d^{\mathrm{CRT}}(V)
 = \prod_{i=1}^k \mathcal{M}_d^{\mathrm{CRT}}(V_{P_i})
@@ -1965,30 +2081,32 @@ $d = 3, 4, 5$.
 For every $d \ge 2$, on $d$ disjoint carry-free blocks of lengths $\ge A$,
 \begin{equation}\label{eq:block-transfer}
 \bigl|\mathcal{M}_d^{\mathrm{blocks}}(V) - \mathcal{M}_d^{\mathrm{CRT}}(V)\bigr|
-\le \frac{R^{3L}}{C^L 2^A}.
+\le \frac{R^{3 L_{\mathrm{cube}}}}{C^{L_{\mathrm{cube}}} 2^A}.
 \end{equation}
 Combining~\eqref{eq:crt-grow} and~\eqref{eq:block-transfer} for every
 $d \ge 3$ and $T^2 \ge 2^{d+1}$ yields
 \begin{equation}\label{eq:block-lb}
 \mathcal{M}_d^{\mathrm{blocks}}(V)
-\ge \Bigl(2^{-(2^d+1)}\, T^{2^d - 2d - 1}\Bigr)^k - \frac{R^{3L}}{C^L 2^A}.
+\ge \Bigl(2^{-(2^d+1)}\, T^{2^d - 2d - 1}\Bigr)^k
+    - \frac{R^{3 L_{\mathrm{cube}}}}{C^{L_{\mathrm{cube}}} 2^A}.
 \end{equation}
 Consequently, for fixed $d \ge 3$, sufficiently large $T$ (so that
-$T^{2^d - 2d - 1} > 2^{2^d + 1}$), and block length $A \ge 4LB$ within
-$dA \le n - 1$ (e.g.\ $k = \Theta_d(n/\lambda)$ small enough that
-$4dLB \le n - 1$ while $R = o(\sqrt{H})$), the transfer error is at most
-$2^{-LB}$ and the unweighted box-norm moment grows exponentially
-($\mathcal{M}_d^{\mathrm{blocks}}(V) \gg 1$), rendering unweighted BNS
-box-norm transfer on $V$ vacuous. (The condition $d \ge 3$ is essential
-for the displayed general growth conclusion---at $d = 2$,
+$T^{2^d - 2d - 1} > 2^{2^d + 1}$), and block length
+$A \ge 4 L_{\mathrm{cube}} B = 4\cdot 2^d B$ within $dA \le n - 1$ (e.g.\
+$k = \Theta_d(n/\lambda)$ small enough that $4 d L_{\mathrm{cube}} B \le n - 1$
+while $R = o(\sqrt{H})$), the transfer error is at most
+$2^{-L_{\mathrm{cube}} B}$ and the unweighted box-norm moment grows
+exponentially ($\mathcal{M}_d^{\mathrm{blocks}}(V) \gg 1$), rendering
+unweighted BNS box-norm transfer on $V$ vacuous. (The condition $d \ge 3$
+is essential for the displayed general growth conclusion---at $d = 2$,
 $2^d - 2d - 1 = -1$ and for $k = 1, s = J$ one has
 $\mathcal{M}_2^{\mathrm{CRT}}(V_P) = \frac{\sum_{p\in P}(p^2-1)}{(2s)^4}
 = O(\lambda^3/T) = o(1)$---and some block-length lower bound is required
-for uniform transfer, with $A \ge 4LB$ serving as a convenient sufficient
-condition; on short blocks where $2^A$ is too small, the transfer error
-in~\eqref{eq:block-lb} cannot be dropped: at $T = 4$, $P = \{5,7\}$,
-$d = 3$, $k = 1$ on $1$-bit blocks $N = 64 + x + 2y + 4z \in [64, 71]$,
-$V \equiv 1/2$ and
+for uniform transfer, with $A \ge 4 L_{\mathrm{cube}} B$ serving as a
+convenient sufficient condition; on short blocks where $2^A$ is too small,
+the transfer error in~\eqref{eq:block-lb} cannot be dropped: at $T = 4$,
+$P = \{5,7\}$, $d = 3$, $k = 1$ on $1$-bit blocks
+$N = 64 + x + 2y + 4z \in [64, 71]$, $V \equiv 1/2$ and
 $\mathcal{M}_3^{\mathrm{blocks}}(V) = 1/256 < 1/128 = 2^{-9}\cdot 4^1$.)
 \end{enumerate}
 \end{theorem}
@@ -1998,11 +2116,11 @@ Part~(1) is immediate because $N_\omega$ is linear in $\omega \in \{0,1\}^d$,
 whose alternating sum vanishes for $d \ge 2$, whereas
 $(0\oplus 0)-(0\oplus 1)-(1\oplus 0)+(1\oplus 1) = -2$.
 
-For~(2), since $V$ is real-valued and $L = 2^d$ is even, expanding
-$V$ via~\eqref{eq:V-fourier} yields
+For~(2), since $V$ is real-valued and $L_{\mathrm{cube}} = 2^d$ is even,
+expanding $V$ via~\eqref{eq:V-fourier} yields
 \begin{equation}\label{eq:cube-exp}
 \mathcal{M}_d^{\mathrm{blocks}}(V)
-= \frac{1}{C^L}\sum_{\boldsymbol{\theta} \in \Phi^L}
+= \frac{1}{C^{L_{\mathrm{cube}}}}\sum_{\boldsymbol{\theta} \in \Phi^{L_{\mathrm{cube}}}}
   e\!\left((H+z)\sum_\omega \theta_\omega\right)
   \prod_{r=1}^d \prod_{b=0}^1 A_r\!\left(\sum_{\omega : \omega_r = b}\theta_\omega\right),
 \qquad A_r(u) := \E_{x_r}[e(2^{a_r} u x_r)].
@@ -2017,33 +2135,39 @@ $u = a/Q$), and the $2d$ orthogonality equations
 $\sum_{\omega:\omega_r=b} a_\omega \equiv 0 \pmod Q$ ($b \in \{0,1\}$)
 are equivalent to $\sum_\omega a_\omega \equiv 0$ and
 $\sum_\omega \omega_r a_\omega \equiv 0 \pmod Q$ ($1 \le r \le d$). The
-$(d+1) \times L$ constraint matrix with columns $(1, \omega_1,\dots,\omega_d)^\top$
-contains the unit-triangular $(d+1)\times(d+1)$ submatrix at
-$\omega \in \{0, e_1,\dots,e_d\}$ (determinant $1$ over $\Z$). Moreover,
-deleting any single vertex $v \in \{0,1\}^d$ leaves a $(d+1)\times(d+1)$
-submatrix of determinant $\pm 1$: applying the coordinate reflection
+$(d+1) \times L_{\mathrm{cube}}$ constraint matrix with columns
+$(1, \omega_1,\dots,\omega_d)^\top$ contains the unit-triangular
+$(d+1)\times(d+1)$ submatrix at $\omega \in \{0, e_1,\dots,e_d\}$
+(determinant $1$ over $\Z$). Moreover, deleting any single vertex
+$v \in \{0,1\}^d$ leaves a $(d+1)\times(d+1)$ submatrix of determinant
+$\pm 1$: applying the coordinate reflection
 $\omega \mapsto \omega \oplus (v \oplus \mathbf{1})$ maps $v$ to the
 all-ones vertex $\mathbf{1}$, so whenever $d \ge 2$ the $d + 1$ vertices
 $0, e_1,\dots,e_d$ (each of Hamming weight $\le 1 < d = |\mathbf{1}|$)
 all survive and form a determinant-$1$ unimodular affine basis; undoing
 each coordinate reflection $\omega_r \mapsto 1 - \omega_r$ corresponds to
 negating row $r$ and adding row $0$, which preserves $|\det| = 1$. Hence
-the full solution space has size $Q^{L-d-1}$, and setting any coordinate
-$a_\omega = 0$ cuts a subspace of size $Q^{L-d-2}$; a union bound over
-all $L$ coordinates proves~\eqref{eq:flow}.
+the full solution space has size $Q^{L_{\mathrm{cube}}-d-1}$, and setting
+any coordinate $a_\omega = 0$ cuts a subspace of size
+$Q^{L_{\mathrm{cube}}-d-2}$; a union bound over all $L_{\mathrm{cube}}$
+coordinates proves~\eqref{eq:flow}.
 For a single prime group $P$ of size $s \le T$, $V_P = -\frac{1}{2s}\sum_{p\in P} f_{p^2}$;
 because every orthogonal Fourier tuple in the even moment
 $\mathcal{M}_d^{\mathrm{CRT}}(V_P)$ contributes $+1$ (nonnegatively),
 retaining only same-prime diagonal assignments gives
 \[
 \mathcal{M}_d^{\mathrm{CRT}}(V_P)
-\ge \frac{1}{(2s)^L}\sum_{p \in P}\mathcal{M}_d(f_{p^2})
-\ge \frac{1}{(2s)^L}\sum_{p \in P}\bigl(p^{2(L-d-1)} - L p^{2(L-d-2)}\bigr).
+\ge \frac{1}{(2s)^{L_{\mathrm{cube}}}}\sum_{p \in P}\mathcal{M}_d(f_{p^2})
+\ge \frac{1}{(2s)^{L_{\mathrm{cube}}}}\sum_{p \in P}
+    \bigl(p^{2(L_{\mathrm{cube}}-d-1)} - L_{\mathrm{cube}} p^{2(L_{\mathrm{cube}}-d-2)}\bigr).
 \]
-Whenever $T^2 \ge 2^{d+1} = 2L$, every $p \in P$ satisfies
-$1 - L/p^2 > 1 - L/T^2 \ge 1/2$, while $s \le J \le T$ and $p > T$, giving
-$\mathcal{M}_d^{\mathrm{CRT}}(V_P) \ge \frac{s}{2(2s)^L} T^{2L-2d-2}
-\ge 2^{-(L+1)} T^{2L - 2d - 2 - (L - 1)} = 2^{-(2^d+1)} T^{2^d - 2d - 1}$.
+Whenever $T^2 \ge 2^{d+1} = 2 L_{\mathrm{cube}}$, every $p \in P$
+satisfies $1 - L_{\mathrm{cube}}/p^2 > 1 - L_{\mathrm{cube}}/T^2 \ge 1/2$,
+while $s \le J \le T$ and $p > T$, giving
+$\mathcal{M}_d^{\mathrm{CRT}}(V_P)
+\ge \frac{s}{2(2s)^{L_{\mathrm{cube}}}} T^{2L_{\mathrm{cube}}-2d-2}
+\ge 2^{-(L_{\mathrm{cube}}+1)} T^{2L_{\mathrm{cube}} - 2d - 2 - (L_{\mathrm{cube}} - 1)}
+= 2^{-(2^d+1)} T^{2^d - 2d - 1}$.
 CRT independence across the $k$ disjoint groups $P_1,\dots,P_k$
 proves~\eqref{eq:crt-grow}.
 
@@ -2052,14 +2176,17 @@ $u_{r,b} := \sum_{\omega:\omega_r=b}\theta_\omega \in \Z$ for all $r,b$,
 which implies $A_r(u_{r,b}) = 1$ and $\sum_\omega \theta_\omega = u_{1,0} + u_{1,1} \in \Z$,
 hence $e((H+z)\sum_\omega \theta_\omega) = 1$, matching
 $\mathcal{M}_d^{\mathrm{CRT}}(V)$ identically. Every non-orthogonal tuple
-has some $u_{r,b} \notin \Z$; since $u_{r,b}$ is a sum of $L/2$ fractions
-with odd denominators $\le R$, its reduced odd denominator is at most
-$R^{L/2}$ (preserved by $2^{a_r}$), so $\|2^{a_r} u_{r,b}\| \ge R^{-L/2}$
-and the geometric sum satisfies
-$|A_r(u_{r,b})| \le (2\cdot 2^A \|2^{a_r} u_{r,b}\|)^{-1} \le R^{L/2}/(2\cdot 2^A) < R^L / 2^A$.
-Summing over at most $|\Phi|^L \le R^{2L}$ tuples in~\eqref{eq:cube-exp}
-yields~\eqref{eq:block-transfer}. On $[64,71]$, no integer is divisible by
-$25$ or $49$, so $V \equiv 1/2$ and $\mathcal{M}_3^{\mathrm{blocks}}(V) = 2^{-8} = 1/256$.
+has some $u_{r,b} \notin \Z$; since $u_{r,b}$ is a sum of
+$L_{\mathrm{cube}}/2$ fractions with odd denominators $\le R$, its reduced
+odd denominator is at most $R^{L_{\mathrm{cube}}/2}$ (preserved by
+$2^{a_r}$), so $\|2^{a_r} u_{r,b}\| \ge R^{-L_{\mathrm{cube}}/2}$ and the
+geometric sum satisfies
+$|A_r(u_{r,b})| \le (2\cdot 2^A \|2^{a_r} u_{r,b}\|)^{-1}
+\le R^{L_{\mathrm{cube}}/2}/(2\cdot 2^A) < R^{L_{\mathrm{cube}}} / 2^A$.
+Summing over at most $|\Phi|^{L_{\mathrm{cube}}} \le R^{2 L_{\mathrm{cube}}}$
+tuples in~\eqref{eq:cube-exp} yields~\eqref{eq:block-transfer}. On
+$[64,71]$, no integer is divisible by $25$ or $49$, so $V \equiv 1/2$ and
+$\mathcal{M}_3^{\mathrm{blocks}}(V) = 2^{-8} = 1/256$.
 \end{proof}
 
 \begin{remark}[Exact finite NOF witnesses in \texttt{verify.py}]
@@ -2081,26 +2208,28 @@ $\Omega(\sqrt{n})$ whenever $\lambda = O(\sqrt{n})$, including the
 flagship regime $\lambda = \Theta(n^{1/3})$, whereas larger
 $\lambda = \Theta(n^{3/4})$ gives $\min\{m,\sqrt{m\lambda}\} = \Theta(n^{1/4})$)
 from the inherited carry-free projection envelope
-$\varepsilon_{\mathrm{cert}} := M\eta_{\mathrm{proj}}$. The following
-theorem quantifies precisely why comparison with that inherited
-certificate envelope alone limits the degree lower bound certifiable by
-this dimension argument to $O(\sqrt{m\lambda}) = O(\sqrt{n})$ (without
-capping actual contamination or the true exact degree of $g_{>T}$), and
-records the sharp $\MAJ$ and matched prime-power $\MOD_6$ boundaries of
-Theorem~\ref{thm:thr-ptf}.
+$\varepsilon_{\mathrm{cert}} := M_{\mathrm{maj}}\eta_{\mathrm{proj}}$.
+The following theorem quantifies precisely why comparison with that
+inherited certificate envelope alone limits the degree lower bound
+certifiable by this dimension argument to $O(\sqrt{m\lambda}) = O(\sqrt{n})$
+(without capping actual contamination or the true exact degree of
+$g_{>T}$), and records explicit $\MAJ$ and matched prime-power $\MOD_6$
+boundaries of the technique in Theorem~\ref{thm:thr-ptf}.
 
-\begin{theorem}[Exact-degree contamination-envelope ceiling and circuit boundaries]\label{thm:contam-obs}
-Retain odd $m = 2h_0 + 1$, $M = (m+1)/2$, and
-$\eta_{\mathrm{proj}} = T^{-1} + 2D\sqrt{2H}/2^h$ from
-Lemma~\ref{lem:circuit-tools}. For the $M$-slice carry-free projection
-$P_{\mathbf{l}^*}$ (using a deterministic offset family $\mathbf{l}^*$
-witnessing the averaging step of Lemma~\ref{lem:circuit-tools}(2)),
-distinguish the actual aggregated contamination error
+\begin{theorem}[Exact-degree contamination-envelope ceiling and explicit circuit boundaries]\label{thm:contam-obs}
+Retain odd $m = 2h_0 + 1$, $M_{\mathrm{maj}} = (m+1)/2$, and
+$\eta_{\mathrm{proj}} = T^{-1} + 2D\sqrt{2H}/2^{h_{\mathrm{proj}}}$ from
+Lemma~\ref{lem:circuit-tools}. For the $M_{\mathrm{maj}}$-slice carry-free
+projection $P_{\mathbf{l}^*}$ (using a deterministic offset family
+$\mathbf{l}^*$ witnessing the averaging step of
+Lemma~\ref{lem:circuit-tools}(2)), distinguish the actual aggregated
+contamination error
 $\varepsilon_{\mathrm{actual}} := \Prb_x[P_{\mathbf{l}^*}(x) \neq \MAJ_m(x)]$
 (and likewise the expected disagreement
 $\E_{\mathbf{l}}\Prb_x[P_{\mathbf{l}}(x) \neq \MAJ_m(x)]$, a second
 quantity obeying the same certified upper bound) from the inherited
-certified error envelope $\varepsilon_{\mathrm{cert}} := M\eta_{\mathrm{proj}}$
+certified error envelope
+$\varepsilon_{\mathrm{cert}} := M_{\mathrm{maj}}\eta_{\mathrm{proj}}$
 (which satisfies $\varepsilon_{\mathrm{actual}} \le \varepsilon_{\mathrm{cert}}$).
 \begin{enumerate}\setlength{\itemsep}{2pt}
 \item \emph{Exact central-binomial ratio and full-tail bounds.} For every
@@ -2123,7 +2252,7 @@ $|\mathcal{E}| \ge \sum_{i=0}^{h_0 - d}\binom{m}{i}$ via the inherited
 envelope $\varepsilon_{\mathrm{cert}}$ requires
 $\varepsilon_{\mathrm{cert}} < 2^{-m}\sum_{i=0}^{h_0 - d}\binom{m}{i}$.
 Because $\eta_{\mathrm{proj}} \ge T^{-1}$ gives
-$\varepsilon_{\mathrm{cert}} \ge M/T \ge 2^{-\lambda}$,
+$\varepsilon_{\mathrm{cert}} \ge M_{\mathrm{maj}}/T \ge 2^{-\lambda}$,
 inequality~\eqref{eq:contam-tail} forces
 \[
 d(d+1) < (m + 1)\bigl(\lambda\ln 2 + \ln(m + 1)\bigr),
@@ -2139,7 +2268,7 @@ This ceiling constrains only the degree lower bound certifiable via the
 inherited proof envelope $\varepsilon_{\mathrm{cert}}$---neither
 $\varepsilon_{\mathrm{actual}}$ nor the true exact degree
 $\deg_\F(g_{>T})$.
-\item \emph{Sharp $\MAJ$ and $\MOD_6$ exact-degree boundaries of Theorem~\ref{thm:thr-ptf}.}
+\item \emph{Explicit $\MAJ$ and matched prime-power $\MOD_6$ exact-degree boundaries of the technique.}
 The top majority gate $\MAJ_m$ has $A_{\mathrm{top}} = m$ ($\tau = 1$),
 saturating the weight-product condition $\alpha + \tau < 1$. Moreover,
 for every prime $q$, the exact degree of
@@ -2243,20 +2372,24 @@ out alternative channels (such as $W$-weighted Cauchy--Schwarz or tighter
 prime-square cancellation bounds).
 \item \textbf{Informal AI-assisted preprint status and verification.}
 Proofs, exposition, and the bundled pure-Python exact-arithmetic
-verification script (\texttt{verify.py}, $136{,}377$ explicit checks using
+verification script (\texttt{verify.py}, $136{,}672$ explicit checks using
 exact integers and \texttt{Fraction} arithmetic, zero \texttt{assert}
 statements, paired with a syntactic AST safeguard checking zero
 \texttt{ast.Assert}, \texttt{ast.Div}, \texttt{ast.Pow}, and float/complex
-literals or calls; breakdown: Part~0 AST safeguard $5$, Part~1 $75$,
-Part~2 $119{,}156$---of which $115{,}830$, or $84.9\%$ of the total, is
-the finite $T = 4$ box/orientation sweep outside $\lambda \ge 128$---Part~3
-$664$, Part~4 $11{,}249$, Part~5 $5{,}228$; replaying finite witnesses,
-symbolic CRT regressions, streaming/circuit parameter-budget certificates,
-an end-to-end Lemma~\ref{lem:circuit-tools}(3) polynomial combiner test,
-and counterexamples separately from asymptotic/analytic steps) were
-developed with AI assistance. This manuscript is not Lean-formalized
-($\texttt{formal\_coverage} = 0$) and has not undergone external human
-peer review.
+literals or calls, strictly $3$-argument modular \texttt{pow()}, and an
+allowlisted stdlib import set; breakdown: Part~0 AST safeguard $7$, Part~1
+$75$, Part~2 $119{,}449$---of which $115{,}830$, or $84.8\%$ of the total,
+is the finite $T = 4$ box/orientation sweep outside $\lambda \ge 128$,
+alongside Corollary~\ref{cor:obliv-read-r}'s segment-coloring check and
+Theorem~\ref{thm:nof}'s charging inequalities and $37$-bit zero-tail
+$\GIP_{3,2}$ witness---Part~3 $664$, Part~4 $11{,}249$, Part~5 $5{,}228$;
+replaying finite witnesses, symbolic CRT regressions, streaming/circuit
+parameter-budget certificates, a single-level
+Lemma~\ref{lem:circuit-tools}(3) combiner identity check at
+$N = 16, \gamma = 1/8$, and counterexamples separately from
+asymptotic/analytic steps) were developed with AI assistance. This
+manuscript is not Lean-formalized ($\texttt{formal\_coverage} = 0$) and
+has not undergone external human peer review.
 \end{enumerate}
 
 \begin{thebibliography}{19}
