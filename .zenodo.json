@@ -10,7 +10,7 @@
       "orcid": "0009-0002-9123-7435"
     }
   ],
-  "license": "CC-BY-4.0",
+  "license": "cc-by-4.0",
   "version": "1.0.0",
   "keywords": [
     "BQP",
@@ -79,10 +79,11 @@
       "relation": "references"
     },
     {
-      "identifier": "https://github.com/Quantyra/prime-square-parity-bqp-lower-bounds",
+      "identifier": "https://github.com/Quantyra/prime-square-parity-bqp-lower-bounds/tree/v1.0.0",
       "scheme": "url",
       "relation": "isSupplementedBy"
     }
   ],
-  "publication_date": "2026-12-17"
+  "publication_date": "2026-12-17",
+  "doi": "10.5281/zenodo.25362440"
 }

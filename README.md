@@ -1,6 +1,6 @@
 # Unconditional Communication, Deterministic Scattered Streaming, Read-$k$ Branching-Program, and Weighted Threshold-of-PTF Lower Bounds for Single-Integer Prime-Square Parity in BQP
 
-**Author:** Daniel Fredriksen (Quantyra Inc., ORCID [0009-0002-9123-7435](https://orcid.org/0009-0002-9123-7435)) · [Manuscript](manuscript.pdf) · [LaTeX source](manuscript.tex) · [Zero-float verification suite](verify.py) · [Prospective Lean plan](lean-certification-plan.md)
+**Author:** Daniel Fredriksen (Quantyra Inc., ORCID [0009-0002-9123-7435](https://orcid.org/0009-0002-9123-7435)) · [Manuscript](manuscript.pdf) · [LaTeX source](manuscript.tex) · [Zero-float verification suite](verify.py) · [Prospective Lean plan](lean-certification-plan.md) · DOI: [10.5281/zenodo.25362440](https://doi.org/10.5281/zenodo.25362440)
 
 ## Summary
 
@@ -41,6 +41,10 @@ On Windows PowerShell:
 ```powershell
 $env:SOURCE_DATE_EPOCH="1797465600"; tectonic manuscript.tex
 ```
+
+## Review Evidence
+
+Version `1.0.0` archives Zenodo DOI [10.5281/zenodo.25362440](https://doi.org/10.5281/zenodo.25362440) (concept DOI [10.5281/zenodo.25362439](https://doi.org/10.5281/zenodo.25362439)) over certified mathematical snapshot `19a0a73223e8`. Path-redacted provider-native Three-Lens review reports and receipts are included in [`review.md`](review.md), [`review-evidence.json`](review-evidence.json), and [`reviews/`](reviews/).
 
 ## License
 
